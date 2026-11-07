@@ -3,6 +3,7 @@ import csv
 import html
 import io
 import json
+from pathlib import Path
 
 import streamlit as st
 
@@ -19,28 +20,8 @@ from paris.reader_ui import render_reader,render_locator,consume_jump,source_too
 from paris.research_ui import render_coverage,render_statistics,coverage_table
 from paris.sampling import load_plan as load_sampling_plan
 
-st.set_page_config(page_title='巴黎手稿 · 德中对读',page_icon='📖',layout='wide')
-st.markdown('''<style>
-.stApp {background:#f7f5ef;color:#253b34}
-[data-testid="stSidebar"] {background:#e9eee8}
-.block-container {max-width:1440px;padding-top:2.6rem}
-h1,h2,h3 {font-family:Georgia,"Noto Serif SC","Microsoft YaHei",serif!important}
-.reading {background:#fffdf7;border-top:3px solid #567766;padding:1.5rem 1.6rem;
- font-family:Georgia,"Noto Serif SC","Microsoft YaHei",serif;font-size:1.10rem;
- line-height:1.95;overflow-wrap:anywhere;white-space:pre-wrap;margin:0.8rem 0 1rem}
-.reader-text {font-family:Georgia,"Noto Serif SC","Microsoft YaHei",serif;font-size:1.10rem;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere;margin:.35rem 0 .7rem}
-.group-heading {border-top:1px solid #d9dfd5;margin-top:1.2rem;padding:.55rem 0;font-size:.85rem;color:#52695d}
-.group-heading small {color:#748578}
-.focus-heading,.focused-text {border-left:3px solid #527e62;padding-left:.7rem}
-.result-context {line-height:1.85;margin:.5rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.eyebrow {letter-spacing:.18em;font-size:.78rem;color:#61786c}
-.subtle {color:#66786d;font-size:.92rem}
-mark {background:#f4df94;color:#203a30;padding:0 .08rem;border-radius:2px}
-.editorial-mark {text-decoration:underline dotted #975514;text-underline-offset:.25em;background:#fff0da}
-ins {background:#d8eee0;color:#124b2a;text-decoration:underline}
-del {background:#f7ddd7;color:#782d20;text-decoration:line-through}
-[data-testid="stMetricValue"] {font-family:Georgia,serif}
-</style>''',unsafe_allow_html=True)
+st.set_page_config(page_title='巴黎手稿 · 德中对读',page_icon=':material/menu_book:',layout='wide')
+st.html(Path(__file__).resolve().parent/'assets'/'reader.css')
 
 try:
     data=load_corpus()
@@ -103,22 +84,22 @@ def review_badge(alignment):
         st.caption('核验备注：'+record['note'])
 
 
-st.sidebar.markdown('### 巴黎手稿研究工具')
-st.sidebar.caption('PARIS MANUSCRIPTS / 1844')
+st.sidebar.markdown('**巴黎手稿研究工具**')
+st.sidebar.caption('1844 年手稿与穆勒笔记')
 consume_jump(data)
-mode=st.sidebar.radio('工作区',['德中对读','页码索引','版本比较','术语分布','覆盖清单','审核与资料'],key='workspace')
+WORKSPACE_ICONS={'德中对读':':material/menu_book:','页码索引':':material/find_in_page:','版本比较':':material/compare:','术语分布':':material/bar_chart:','覆盖清单':':material/checklist:','审核与资料':':material/fact_check:'}
+mode=st.sidebar.radio('工作区',list(WORKSPACE_ICONS),key='workspace',format_func=lambda label:f'{WORKSPACE_ICONS[label]} {label}')
 st.sidebar.divider()
 st.sidebar.caption(f'{data.get("release", __version__)} · 正文完整版')
 st.sidebar.caption('收录范围：三个1844年手稿及穆勒笔记，14个专题。')
 
-st.markdown('<div class="eyebrow">PARIS MANUSCRIPTS · RESEARCH READER</div>',unsafe_allow_html=True)
 st.title('巴黎手稿 · 德中对读')
-st.caption('连续对读 · 词句定位 · 原页核查 · 论文引用')
+st.caption('德文原文与中文译文逐组对读，可检索词句、核查原页并生成引用。')
 verified=sum(review_state(data,a,reviews)[0]=='manually_verified' for a in data['alignments'])
-c1,c2,c3=st.sidebar.columns(3)
-c1.metric('已整理对照',len(data['alignments']))
-c2.metric('已由你确认',verified)
-c3.metric('已收录专题',len(data['sections']))
+metrics_row=st.sidebar.container(horizontal=True)
+metrics_row.metric('对照组',len(data['alignments']))
+metrics_row.metric('已确认',verified)
+metrics_row.metric('专题',len(data['sections']))
 st.divider()
 
 if mode=='德中对读':

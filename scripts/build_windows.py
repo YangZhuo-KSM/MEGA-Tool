@@ -25,6 +25,8 @@ def main():
         shutil.copy2(ROOT/'data'/name,dest)
     (TARGET/'.streamlit').mkdir(exist_ok=True)
     shutil.copy2(ROOT/'.streamlit/config.toml',TARGET/'.streamlit/config.toml')
+    (TARGET/'assets').mkdir(exist_ok=True)
+    shutil.copy2(ROOT/'assets/reader.css',TARGET/'assets/reader.css')
     shutil.copy2(ROOT/'docs/WINDOWS_EXE.md',TARGET/'使用说明.md')
     print('Built',TARGET/'MEGA_Tool_Windows.exe')
 

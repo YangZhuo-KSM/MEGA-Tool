@@ -1,10 +1,27 @@
 [theme]
 base = "light"
-primaryColor = "#346b53"
-backgroundColor = "#f7f5ef"
-secondaryBackgroundColor = "#e9eee8"
-textColor = "#253b34"
-font = "sans serif"
+primaryColor = "#23466E"
+backgroundColor = "#F4F5F2"
+secondaryBackgroundColor = "#E8EBE6"
+textColor = "#1F2A30"
+linkColor = "#23466E"
+borderColor = "#D8DCD5"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+font = "sans-serif"
+headingFont = "'Source Serif', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun"
+headingFontSizes = ["2rem", "1.5rem", "1.25rem", "1.0625rem", "1rem", "0.875rem"]
+metricValueFontSize = "1.25rem"
+dataframeHeaderBackgroundColor = "#E8EBE6"
+chartCategoricalColors = ["#23466E", "#9A7426", "#3D6B4F", "#9B3D2E", "#5D7489", "#7A6A4F"]
+
+[theme.sidebar]
+backgroundColor = "#EBEEF0"
+secondaryBackgroundColor = "#FFFFFF"
+
+[client]
+toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
