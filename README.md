@@ -1,4 +1,4 @@
-# MEGA Tool
+# Mega2
 
 **A German–Chinese research tool for MEGA², the historical-critical edition of the works of Karl Marx and Friedrich Engels.**
 
@@ -12,13 +12,13 @@ The [current release](#current-release) covers the three manuscripts that make u
 
 ## Why I built this
 
-MEGA Tool grew out of my undergraduate research on the development of the young Marx’s dialectical thought and the Hegel–Marx relationship.
+Mega2 grew out of my undergraduate research on the development of the young Marx’s dialectical thought and the Hegel–Marx relationship.
 
 While working on the *Paris Manuscripts*, I found myself repeatedly moving between MEGA², Chinese editions, different textual arrangements, printed page numbers, PDF pages, and secondary literature. This became more important as I began reading the three 1844 manuscripts together with Marx’s notes on James Mill.
 
 Ordinary PDF search can find a word or phrase, but it does not preserve the research relation between a passage, its translation, its place in another edition, its printed page, the source scan, and the citation I eventually need in a paper.
 
-MEGA Tool is my attempt to turn that research process into a reusable workflow.
+Mega2 is my attempt to turn that research process into a reusable workflow.
 
 ## Core research workflows
 

@@ -5,13 +5,13 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-TARGET=ROOT/'dist/MEGA_Tool_Windows'
+TARGET=ROOT/'dist/Mega2'
 
 def main():
     if (TARGET/'data/reviews.json').exists():
         raise RuntimeError('发行目录存在人工审核数据；请先保留整个目录，再使用新的输出位置。')
     subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--onedir','--windowed',
-        '--name','MEGA_Tool_Windows','--distpath',str(ROOT/'dist'),'--workpath',str(ROOT/'build/windows'),
+        '--name','Mega2','--distpath',str(ROOT/'dist'),'--workpath',str(ROOT/'build/windows'),
         '--specpath',str(ROOT/'build'),'--paths',str(ROOT),'--collect-all','streamlit',
         '--collect-all','altair','--collect-all','pypdfium2','--collect-submodules','paris',
         '--copy-metadata','streamlit','--copy-metadata','pypdfium2',
@@ -28,6 +28,6 @@ def main():
     (TARGET/'assets').mkdir(exist_ok=True)
     shutil.copy2(ROOT/'assets/reader.css',TARGET/'assets/reader.css')
     shutil.copy2(ROOT/'docs/WINDOWS_EXE.md',TARGET/'使用说明.md')
-    print('Built',TARGET/'MEGA_Tool_Windows.exe')
+    print('Built',TARGET/'Mega2.exe')
 
 if __name__=='__main__': main()

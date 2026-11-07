@@ -18,13 +18,13 @@ from paris.corpus import load_corpus
 def main():
     data = load_corpus()
     release = data['release']
-    target = ROOT/'dist/MEGA_Tool_Windows'
-    exe = target/'MEGA_Tool_Windows.exe'
+    target = ROOT/'dist/Mega2'
+    exe = target/'Mega2.exe'
     if not exe.is_file() or not (target/'_internal').is_dir():
         raise RuntimeError('Build the Windows runtime first')
     if (target/'data/reviews.json').exists():
         raise RuntimeError('Distribution contains user reviews; preserve it before updating')
-    archive = ROOT/f'dist/MEGA_Tool-Windows-{release.split("-")[-1]}.zip'
+    archive = ROOT/f'dist/Mega2-Windows-{release.split("-")[-1]}.zip'
     if archive.exists():
         raise RuntimeError(f'Archive already exists; refusing to replace: {archive}')
     backup = ROOT/f'local_backups/windows-before-{release.split("-")[-1]}'
@@ -57,7 +57,7 @@ def main():
                 continue
             if relative.as_posix() in ('data/reviews.json','local_sources.json'):
                 raise RuntimeError(f'Private file in distribution: {relative}')
-            z.write(path,'MEGA_Tool_Windows/'+relative.as_posix())
+            z.write(path,'Mega2/'+relative.as_posix())
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     archive.with_suffix('.zip.sha256').write_text(f'{digest}  {archive.name}\n',encoding='ascii')
     print(json.dumps(dict(archive=str(archive),sha256=digest,metadata=metadata),ensure_ascii=False))

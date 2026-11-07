@@ -20,7 +20,7 @@ from paris.reader_ui import render_reader,render_locator,consume_jump,source_too
 from paris.research_ui import render_coverage,render_statistics,coverage_table
 from paris.sampling import load_plan as load_sampling_plan
 
-st.set_page_config(page_title='巴黎手稿 · 德中对读',page_icon=':material/menu_book:',layout='wide')
+st.set_page_config(page_title='Mega2 · 德中对读',page_icon=':material/menu_book:',layout='wide')
 st.html(Path(__file__).resolve().parent/'assets'/'reader.css')
 
 try:
@@ -85,8 +85,8 @@ def review_badge(alignment):
         st.caption('核验备注：'+record['note'])
 
 
-st.sidebar.markdown('**巴黎手稿研究工具**')
-st.sidebar.caption('1844 年手稿与穆勒笔记')
+st.sidebar.markdown('**Mega2**')
+st.sidebar.caption('MEGA² 历史考证版 · 德中研究工具')
 consume_jump(data)
 WORKSPACE_ICONS={'德中对读':':material/menu_book:','页码索引':':material/find_in_page:','版本比较':':material/compare:','术语分布':':material/bar_chart:','覆盖清单':':material/checklist:','审核与资料':':material/fact_check:'}
 mode=st.sidebar.radio('工作区',list(WORKSPACE_ICONS),key='workspace',format_func=lambda label:f'{WORKSPACE_ICONS[label]} {label}')
@@ -94,7 +94,7 @@ st.sidebar.divider()
 st.sidebar.caption(f'{data.get("release", __version__)} · 正文完整版')
 st.sidebar.caption('收录范围：三个1844年手稿及穆勒笔记，14个专题。')
 
-st.title('巴黎手稿 · 德中对读')
+st.title('Mega2 · 德中对读')
 st.caption('德文原文与中文译文逐组对读，可检索词句、核查原页并生成引用。')
 verified=sum(review_state(data,a,reviews)[0]=='manually_verified' for a in data['alignments'])
 metrics_row=st.sidebar.container(horizontal=True)

@@ -16,14 +16,14 @@ from paris.desktop import healthy
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--archive',default='dist/MEGA_Tool-Windows-alpha8.zip')
+    parser.add_argument('--archive',default='dist/Mega2-Windows.zip')
     parser.add_argument('--report',default='tmp/exe-package-checks.json')
     args=parser.parse_args()
-    staging=Path(tempfile.mkdtemp(prefix='MEGA_Tool-便携验收-'))
+    staging=Path(tempfile.mkdtemp(prefix='Mega2-便携验收-'))
     with ZipFile(ROOT/args.archive) as archive:
         archive.extractall(staging)
-    project=staging/'MEGA_Tool_Windows'
-    exe=project/'MEGA_Tool_Windows.exe'
+    project=staging/'Mega2'
+    exe=project/'Mega2.exe'
     # The original launcher deliberately occupies 8501. This copy must avoid it.
     assert healthy(8501),'Start the original launcher before this conflict check'
     check=subprocess.run([str(exe),'--check'],cwd=project,timeout=95,creationflags=subprocess.CREATE_NO_WINDOW)

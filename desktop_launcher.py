@@ -54,10 +54,10 @@ def main():
             return
         import tkinter as tk
         from tkinter import ttk
-        window=tk.Tk(); window.title('巴黎手稿研究工具'); window.geometry('530x280'); window.resizable(False,False)
+        window=tk.Tk(); window.title('Mega2'); window.geometry('530x280'); window.resizable(False,False)
         window.configure(background='#f7f5ef')
         text=tk.StringVar(value='正在启动，请稍候…')
-        tk.Label(window,text='巴黎手稿 · 德中对读',font=('Microsoft YaHei',17),bg='#f7f5ef',fg='#253b34').pack(pady=(24,12))
+        tk.Label(window,text='Mega2 · 德中对读',font=('Microsoft YaHei',17),bg='#f7f5ef',fg='#253b34').pack(pady=(24,12))
         tk.Label(window,textvariable=text,font=('Microsoft YaHei',11),bg='#f7f5ef',wraplength=490).pack(pady=8)
         tk.Label(window,text='关闭这个启动器窗口将停止本地服务。',bg='#f7f5ef',fg='#66786d').pack(pady=6)
         buttons=ttk.Frame(window); buttons.pack(pady=14)
@@ -100,7 +100,7 @@ if __name__=='__main__':
     except Exception as error:
         # Preserve actionable diagnostics even in --windowed builds.
         import traceback,tempfile
-        path=Path(tempfile.gettempdir())/'MEGA_Tool-launcher-error.log'
+        path=Path(tempfile.gettempdir())/'Mega2-launcher-error.log'
         trace=traceback.format_exc()
         path.write_text(trace,encoding='utf-8')
         if sys.stderr is not None: sys.stderr.write(trace)
@@ -108,5 +108,5 @@ if __name__=='__main__':
             import tkinter as tk
             from tkinter import messagebox
             window=tk.Tk(); window.withdraw()
-            messagebox.showerror('巴黎手稿启动失败',str(error)+'\n日志：'+str(path)); window.destroy()
+            messagebox.showerror('Mega2 启动失败',str(error)+'\n日志：'+str(path)); window.destroy()
         raise SystemExit(1)

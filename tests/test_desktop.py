@@ -18,10 +18,10 @@ def make_project(root,scans=False):
 
 def test_packaged_build_uses_original_workspace_but_portable_copy_uses_its_data(tmp_path):
     original=make_project(tmp_path/'研究目录',True)
-    package=make_project(original/'dist/MEGA_Tool_Windows')
-    assert project_root(executable=package/'MEGA_Tool_Windows.exe',frozen=True)==original
+    package=make_project(original/'dist/Mega2')
+    assert project_root(executable=package/'Mega2.exe',frozen=True)==original
     portable=make_project(tmp_path/'独立副本')
-    assert project_root(executable=portable/'MEGA_Tool_Windows.exe',frozen=True)==portable
+    assert project_root(executable=portable/'Mega2.exe',frozen=True)==portable
     assert project_root(explicit=portable)==portable
     with pytest.raises(ValueError): project_root(explicit=tmp_path/'missing')
 

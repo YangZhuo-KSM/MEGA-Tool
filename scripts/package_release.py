@@ -37,7 +37,7 @@ def build(stage):
     errors=validate(data)
     if errors:
         raise ValueError('\n'.join(errors))
-    name=f'paris-manuscripts-{data["release"] if stage=="stage0" else __version__}'
+    name=f'mega2-{data["release"] if stage=="stage0" else __version__}'
     output=ROOT/'dist'/f'{name}.zip'
     output.parent.mkdir(exist_ok=True)
     files=[ROOT/p for p in ('app.py','start.ps1','requirements.txt','requirements-dev.txt',
