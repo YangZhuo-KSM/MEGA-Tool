@@ -107,8 +107,14 @@ class Server:
         self.url=f'http://127.0.0.1:{self.port}/'
 
     def start(self):
-        command=[sys.executable]
-        if not getattr(sys,'frozen',False): command.append(str(Path(__file__).resolve().parents[1]/'desktop_launcher.py'))
+        frozen=getattr(sys,'frozen',False)
+        source=Path(__file__).resolve().parents[1]
+        venv=source/'.venv/Scripts/python.exe'
+        # A launcher started by a Python without Streamlit falls back to the project's own environment.
+        import importlib.util
+        python=str(venv) if not frozen and venv.is_file() and importlib.util.find_spec('streamlit') is None else sys.executable
+        command=[python]
+        if not frozen: command.append(str(source/'desktop_launcher.py'))
         command+=['--serve','--root',str(self.root),'--port',str(self.port)]
         env=dict(os.environ,MEGA_TOOL_ROOT=str(self.root),PYTHONUTF8='1')
         self.log=(self.runtime/'server.log').open('ab',buffering=0)
@@ -122,7 +128,7 @@ class Server:
         until=time.monotonic()+timeout
         while time.monotonic()<until:
             if self.process.poll() is not None:
-                raise RuntimeError('服务启动失败，详细原因见 '+str(self.runtime/'server.log'))
+                raise RuntimeError('服务启动失败，详细原因见 '+str(self.runtime/'server-worker.log')+' 与 server.log')
             if healthy(self.port): return
             time.sleep(.25)
         raise TimeoutError('服务未能在90秒内启动，详细原因见 '+str(self.runtime/'server.log'))
