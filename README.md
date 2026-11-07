@@ -36,7 +36,7 @@ Generate source-specific academic citations and, when the corresponding local PD
 
 ![Passage locating and page-reference workflow](docs/screenshots/locator-v021.jpg)
 
-The project also includes cross-version comparison, term-distribution analysis, coverage tracking, and a review interface for research data.
+The public edition includes cross-version comparison and term-distribution analysis. In a repository checkout, set `MEGA_TOOL_DEVELOPER=1` or create a local `mega.local.json` containing `{"developer": true}` to enable coverage tracking and the review interface.
 
 ## Research design and my role
 

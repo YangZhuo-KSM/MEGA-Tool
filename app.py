@@ -1,31 +1,31 @@
 """Run: python -m streamlit run app.py --server.address 127.0.0.1"""
-import csv
-import html
-import io
 import json
 from pathlib import Path
 
 import streamlit as st
 
 from paris import __version__
-from paris.corpus import load_corpus,index,aligned_units,context_units
-from paris.search import find_spans,highlighted_html,search_units
+from paris.corpus import load_corpus,index
+from paris.search import find_spans
 from paris.pages import lookup_pages,units_on_page,render_page,missing_pages,page_label,alignments_on_page
 from paris.compare import compare_texts,diff_html
-from paris.stats import term_distribution
-from paris.reviews import load_reviews,review_state,save_review
+from paris.edition import developer_mode
 from paris.annotations import unit_issues,annotated_html
 from paris.citations import reference
 from paris.reader_ui import render_reader,render_locator,consume_jump,source_tools
-from paris.research_ui import render_coverage,render_statistics,coverage_table
-from paris.sampling import load_plan as load_sampling_plan
+from paris.research_ui import render_statistics
 
 st.set_page_config(page_title='Mega2 · 德中对读',page_icon=':material/menu_book:',layout='wide')
 st.html(Path(__file__).resolve().parent/'assets'/'reader.css')
 
+is_developer=developer_mode()
+if is_developer:
+    from paris import dev_ui
+    from paris.reviews import load_reviews
+
 try:
     data=load_corpus()
-    reviews=load_reviews()
+    reviews=load_reviews() if is_developer else None
 except (ValueError,OSError,KeyError) as exc:
     st.error(f'研究数据读取失败：{exc}')
     st.stop()
@@ -33,9 +33,6 @@ except (ValueError,OSError,KeyError) as exc:
 units=index(data['units'])
 editions=index(data['editions'])
 sources=index(data['sources'])
-sections=index(data['sections'])
-alignments=index(data['alignments'])
-STATE_LABELS={'uncertain':'对应待你确认','automatically_aligned':'自动对齐 · 待核验','manually_verified':'对应已人工确认','stale':'文本已变更 · 需要重新确认'}
 
 
 def citation(unit):
@@ -73,22 +70,14 @@ def show_unit(unit,query='',case=False,word=False,prefix='read'):
         source_tools(data,unit,preview,f'{prefix}_{unit["id"]}')
 
 
-def review_badge(alignment):
-    state,record=review_state(data,alignment,reviews)
-    text=STATE_LABELS[state]
-    if state=='manually_verified':
-        st.badge(f'{text} · {record["reviewer"] if record else alignment["verified_by"]}',color='green',icon=':material/verified:')
-    else:
-        st.badge(text,color={'uncertain':'orange','automatically_aligned':'gray','stale':'red'}[state],
-                 icon=':material/history:' if state=='stale' else None)
-    if record and record.get('note'):
-        st.caption('核验备注：'+record['note'])
-
-
 st.sidebar.markdown('**Mega2**')
 st.sidebar.caption('MEGA² 历史考证版 · 德中研究工具')
 consume_jump(data)
-WORKSPACE_ICONS={'德中对读':':material/menu_book:','页码索引':':material/find_in_page:','版本比较':':material/compare:','术语分布':':material/bar_chart:','覆盖清单':':material/checklist:','审核与资料':':material/fact_check:'}
+WORKSPACE_ICONS={'德中对读':':material/menu_book:','页码索引':':material/find_in_page:','版本比较':':material/compare:','术语分布':':material/bar_chart:'}
+if is_developer:
+    WORKSPACE_ICONS.update(dev_ui.WORKSPACE_ICONS)
+if 'workspace' in st.session_state and st.session_state.workspace not in WORKSPACE_ICONS:
+    st.session_state.workspace='德中对读'
 mode=st.sidebar.radio('工作区',list(WORKSPACE_ICONS),key='workspace',format_func=lambda label:f'{WORKSPACE_ICONS[label]} {label}')
 st.sidebar.divider()
 st.sidebar.caption(f'{data.get("release", __version__)} · 正文完整版')
@@ -96,11 +85,8 @@ st.sidebar.caption('收录范围：三个1844年手稿及穆勒笔记，14个专
 
 st.title('Mega2 · 德中对读')
 st.caption('德文原文与中文译文逐组对读，可检索词句、核查原页并生成引用。')
-verified=sum(review_state(data,a,reviews)[0]=='manually_verified' for a in data['alignments'])
-metrics_row=st.sidebar.container(horizontal=True)
-metrics_row.metric('对照组',len(data['alignments']))
-metrics_row.metric('已确认',verified)
-metrics_row.metric('专题',len(data['sections']))
+if is_developer:
+    verified=dev_ui.render_sidebar_metrics(data,reviews)
 st.divider()
 
 if mode=='德中对读':
@@ -169,62 +155,10 @@ elif mode=='版本比较':
         st.download_button('导出差异明细',json.dumps(changes,ensure_ascii=False,indent=2),file_name=f'{cid}.json',mime='application/json')
 
 elif mode=='术语分布':
-    render_statistics(data,reviews,show_unit)
+    render_statistics(data,reviews or {},show_unit)
 
-elif mode=='覆盖清单':
-    render_coverage(data,reviews)
+elif is_developer and mode=='覆盖清单':
+    dev_ui.render_coverage(data,reviews)
 
-else:
-    st.subheader('分批审核与来源')
-    st.caption('文字经过AI对照扫描页整理。对应关系由你确认；保存时绑定文本和页码，内容变化后原确认自动失效。')
-    suggested = {}
-    try:
-        sampling = load_sampling_plan(data)
-    except (ValueError, OSError, KeyError) as exc:
-        st.warning(str(exc)); sampling = None
-    if sampling:
-        suggested = {r['alignment_id']:r['reasons'] for r in sampling['recommended']}
-        done = sum(review_state(data,alignments[k],reviews)[0]=='manually_verified' for k in suggested)
-        st.info(f'本轮建议核查 {len(suggested)}/{len(sampling["scope_ids"])} 组，已逐组确认 {done}/{len(suggested)}。未抽中组保持未人工核对，不随样本通过而自动确认。')
-        with st.expander('人工抽样标准与清单'):
-            st.markdown('普通文本按专题、来源版本及长短段分层，暂取20%且每层至少2组；另补跨页、照录疑点、多单元对应的代表组，未解决疑点单列。比例是试运行规则，不是统计质量保证。')
-            st.markdown('每个抽中组检查两侧原页：无漏字/漏句/重复/错序，否定词和术语忠实，对应起止完整，版本与页码准确。发现影响研究的错误，先保留待审，扩大同页及同类检查；用于论文引用的片段另行逐条核对。')
-            st.dataframe([{'组ID':k,'选中理由':'；'.join(v)} for k,v in suggested.items()],hide_index=True)
-            st.download_button('下载本轮抽样清单',json.dumps(sampling,ensure_ascii=False,indent=2),file_name='sampling-plan.json',mime='application/json')
-    sampled_only=st.toggle('只看建议核查组',key='sampled_only',disabled=not bool(suggested))
-    batch=st.selectbox('审核批次',sorted({a['review_batch'] for a in data['alignments']}),format_func=lambda x:f'第{x}批 · {sum(a["review_batch"]==x for a in data["alignments"])}组')
-    for a in [a for a in data['alignments'] if a['review_batch']==batch and (not sampled_only or a['id'] in suggested)]:
-        with st.expander(f'{a["id"]} · {a["label"]}'):
-            if a['id'] in suggested: st.caption('核查理由：'+'；'.join(suggested[a['id']]))
-            review_badge(a)
-            de,zh=aligned_units(data,a)
-            for col,group in zip(st.columns(2,gap='large'),[de,zh]):
-                with col:
-                    for u in group:
-                        show_unit(u,prefix='review')
-            with st.form(f'review_form_{a["id"]}'):
-                top=st.columns(2)
-                reviewer=top[0].text_input('核验人',key=f'name_{a["id"]}')
-                decision=top[1].selectbox('结论',['确认对应','保留待审'],key=f'decision_{a["id"]}')
-                note=st.text_area('核验说明',key=f'note_{a["id"]}')
-                checked=st.checkbox('我已查看本组原文、译文与来源页码',key=f'checked_{a["id"]}')
-                if st.form_submit_button('保存我的核验'):
-                    if not checked:
-                        st.error('请先核对本组文本和页码。')
-                    else:
-                        try:
-                            save_review(data,a,reviewer,note,'manually_verified' if decision=='确认对应' else 'uncertain')
-                            st.rerun()
-                        except (ValueError,OSError) as exc:
-                            st.error(str(exc))
-    st.markdown('### 收录范围')
-    st.dataframe(coverage_table(data,reviews),hide_index=True)
-    primary_units=[u for u in data['units'] if u.get('role','primary')=='primary']
-    checked_units=sum(u.get('proofread_status')=='scan_checked_ai' for u in primary_units)
-    st.caption(f'当前主读样本：{len(primary_units)} 个文本单元，AI扫描校订 {checked_units}/{len(primary_units)}；人工对应确认 {verified}/{len(data["alignments"])}。全文总段落数尚未建立，不报告全文覆盖百分比。')
-    st.markdown('### 版本与资料')
-    for e in data['editions']:
-        with st.expander(e['short_title']):
-            st.json(e)
-            st.write('来源文件：'+sources[e['source_id']]['file_name'])
-    st.caption('标题标签为项目导航文字。纯文本转录不复现字重和斜体，中文注号保留；需要研究排版和手稿符号时请查看原页。')
+elif is_developer and mode=='审核与资料':
+    dev_ui.render_review(data,reviews,show_unit,verified)

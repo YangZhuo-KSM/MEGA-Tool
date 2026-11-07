@@ -2,9 +2,9 @@
 
 双击Mega2.exe。启动器会先启动本地服务，待就绪后自动打开浏览器；窗口中的“打开阅读器”可重新打开网页。阅读期间保留启动器窗口，完成后关闭它或点击“退出”。关闭浏览器标签不会退出服务。
 
-这是文件夹式便携版本，运行时无需安装Python。保留exe、_internal、app.py、data和.streamlit的完整目录；复制到别处时复制整个文件夹。
+这是文件夹式便携公开版，运行时无需安装 Python。复制到别处时请保留整个文件夹，其中包括 exe、_internal、app.py、assets、data 和 .streamlit。
 
-放在原MEGA_Tool项目的dist目录内时，优先使用原项目中的语料、人工审核和PDF，继续已有24条确认。移到独立目录后使用随包完整正文；个人审核记录和PDF不随包分发。新确认写入该副本的data/reviews.json。原页预览可将对应PDF放在Asset_by_user，或依照local_sources.example.json建立local_sources.json。来源哈希仍核验。
+放在原项目的 dist 目录内时，优先使用原项目的语料和 PDF。移到独立目录后使用随包正文。覆盖清单、抽样和审核功能在仓库源码的开发者模式中使用。要预览原页，可将对应 PDF 放入 Asset_by_user，或参照 local_sources.example.json 配置 local_sources.json。原页预览会核验来源文件哈希。
 
 默认地址http://127.0.0.1:8501/。如果端口已被其他程序占用，启动器选择空闲端口并打开正确地址，窗口内显示实际地址。同一研究目录重复双击会打开已有服务，不重复启动。
 

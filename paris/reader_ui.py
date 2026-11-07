@@ -1,5 +1,6 @@
 """Reading and locator presentation; all research data remains read-only here."""
 import html
+import json
 
 import streamlit as st
 
@@ -9,7 +10,6 @@ from .clipboard import copy_button_html
 from .corpus import index, aligned_units
 from .locator import locate, snippets
 from .reading import reading_pages, page_for_alignment, page_units
-from .reviews import review_state
 from .search import find_spans
 
 
@@ -68,6 +68,9 @@ def reading_unit(data, unit, query, case, word, preview, key, focused=False):
 
 
 def render_reader(data, reviews, preview):
+    if reviews is not None:
+        from .dev_ui import render_reader_badge, reader_review_details
+
     sections=index(data['sections'])
     units=index(data['units'])
     groups=index(data['alignments'])
@@ -121,13 +124,10 @@ def render_reader(data, reviews, preview):
         for aid in current['alignment_ids']:
             group=groups[aid]
             focused=focus.get('alignment_id')==aid
-            state,record=review_state(data,group,reviews)
-            state_text={'manually_verified':'对应已人工确认','uncertain':'对应待确认','stale':'原确认已过期','automatically_aligned':'自动对齐 · 待确认'}[state]
-            state_color={'manually_verified':'green','uncertain':'orange','stale':'red','automatically_aligned':'gray'}[state]
-            state_icon={'manually_verified':':material/verified:','stale':':material/history:'}.get(state)
             head=st.container(horizontal=True,vertical_alignment='center',key=f'grouphead_{aid}')
             head.markdown(f'<div class="group-heading {"focus-heading" if focused else ""}">{html.escape(group["label"])}</div>',unsafe_allow_html=True)
-            head.badge(state_text,color=state_color,icon=state_icon)
+            if reviews is not None:
+                review=render_reader_badge(head,data,group,reviews)
             de,zh=aligned_units(data,group)
             for col,items in zip(st.columns(2,gap='large'),[de,zh]):
                 with col:
@@ -141,12 +141,11 @@ def render_reader(data, reviews, preview):
             if len(de)>1 or len(zh)>1:
                 st.caption(f'本组对应 {len(de)} 个德文单元 / {len(zh)} 个中文单元，完整展示同组上下文。')
             with st.expander('本组记录 · '+aid,icon=':material/data_object:'):
-                import json
-                if record and record.get('note'):
-                    st.caption('核验备注：'+record['note'])
-                st.download_button('导出本组文本与来源',json.dumps(dict(alignment=group,de=de,zh=zh,
-                    review=reviews.get(aid),effective_review_state=state,
-                    editorial_issues=[i for u in de+zh for i in unit_issues(data,u['id'])]),ensure_ascii=False,indent=2),
+                export=dict(alignment=group,de=de,zh=zh,
+                    editorial_issues=[i for u in de+zh for i in unit_issues(data,u['id'])])
+                if reviews is not None:
+                    export.update(reader_review_details(*review))
+                st.download_button('导出本组文本与来源',json.dumps(export,ensure_ascii=False,indent=2),
                     file_name=f'{aid}.json',mime='application/json',key='export_'+aid)
     if not continuous:
         bottom=st.container(horizontal=True,vertical_alignment='center',gap='medium')

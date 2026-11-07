@@ -1,4 +1,4 @@
-"""Build portable source archives using an explicit allowlist; never ship local PDFs/reviews."""
+"""Build public portable source archives using an explicit allowlist."""
 import argparse
 import copy
 import hashlib
@@ -42,13 +42,12 @@ def build(stage):
     output.parent.mkdir(exist_ok=True)
     files=[ROOT/p for p in ('app.py','start.ps1','requirements.txt','requirements-dev.txt',
         'local_sources.example.json','README.md','README_zh.md','LICENSE','.gitignore','.streamlit/config.toml','pytest.ini','data/coverage_plan.json',
-        'desktop_launcher.py','requirements-build.txt')]
-    if stage!='stage0' and (ROOT/'data/sampling_plan.json').exists():
-        files.append(ROOT/'data/sampling_plan.json')
+        'desktop_launcher.py','requirements-build.txt','assets/reader.css')]
     for folder in ('paris','scripts','docs','tests'):
         files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts
                      and p.suffix in ('.py','.md','.jpg','.png','.html','.json')
                      and 'reviews' not in p.relative_to(ROOT).parts and 'learning' not in p.relative_to(ROOT).parts
+                     and p.name not in ('dev_ui.py','mega.local.json','sampling_plan.json')
                      and p.name not in ('REVIEW_ACCEPTANCE.md','original-pages.jpg','windows-exe-original.png','USER_CONTRIBUTIONS_README_HANDOFF.md')
                      and not p.name.endswith('.local.md'))
     if stage=='stage0':

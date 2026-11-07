@@ -33,7 +33,7 @@ def main():
               ('local_sources.example.json','local_sources.example.json'),
               ('.streamlit/config.toml','.streamlit/config.toml')]
     copies += [(f'data/{n}.json',f'data/{n}.json') for n in
-               ('corpus','extraction','coverage_plan','sampling_plan')]
+               ('corpus','extraction','coverage_plan')]
     hashes = {}
     for source, destination in copies:
         old = target/destination
@@ -55,7 +55,8 @@ def main():
             relative = path.relative_to(target)
             if not path.is_file() or relative.parts[0] in ('tmp','Asset_by_user'):
                 continue
-            if relative.as_posix() in ('data/reviews.json','local_sources.json'):
+            if (relative.as_posix() in ('data/reviews.json','local_sources.json','data/sampling_plan.json')
+                or relative.name in ('dev_ui.py','mega.local.json')):
                 raise RuntimeError(f'Private file in distribution: {relative}')
             z.write(path,'Mega2/'+relative.as_posix())
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()

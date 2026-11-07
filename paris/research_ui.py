@@ -1,11 +1,10 @@
-"""Coverage and scoped, reproducible term research surfaces."""
+"""Scoped, reproducible term research."""
 import altair as alt
 import csv
 import hashlib
 import io
 import json
 import streamlit as st
-from .coverage import load_plan,coverage_rows,WORKS
 from .stats import research_distribution
 from .reader_ui import request_jump
 from .reading import reading_targets
@@ -17,39 +16,6 @@ def _cached_distribution(_data,_reviews,release,reviews_fp,queries,language,edit
                          primary_only,confirmed_only,case_sensitive,whole_word):
     return research_distribution(_data,_reviews,list(queries),language,list(edition_ids),list(section_ids),
                                  primary_only,confirmed_only,case_sensitive,whole_word)
-
-
-def coverage_table(data,reviews):
-    rows=coverage_rows(data,reviews,load_plan(data))
-    def ratio(n,d): return f'{n}/{d}（{n/d:.0%}）' if d else '尚无收录'
-    return [dict(手稿=WORKS[r['work']],题目=r['title'],状态=r['state'],已收录对应组=r['groups'],
-        全文收录比例='分母未建立' if r['collected_ratio'] is None else f'{r["collected_ratio"]:.0%}',
-        已收录文本AI扫描校订=ratio(r['scan_checked'],r['units']),人工对应确认=ratio(r['confirmed'],r['groups']),
-        德文目录起始页=r['de_start'] or '待定位',中文目录起始页=r['zh_start'] or '待定位') for r in rows]
-
-
-def render_coverage(data,reviews):
-    plan=load_plan(data); rows=coverage_rows(data,reviews,plan)
-    st.subheader('研究语料覆盖清单')
-    st.caption(plan['basis'])
-    cols=st.columns(3)
-    cols[0].metric('已开始整理的目录项',f'{sum(r["groups"]>0 for r in rows)}/{len(rows)}')
-    checked=sum(r['scan_checked'] for r in rows); unit_count=sum(r['units'] for r in rows)
-    cols[1].metric('已收录文本 · AI扫描校订',f'{checked}/{unit_count}')
-    confirmed=sum(r['confirmed'] for r in rows); groups=sum(r['groups'] for r in rows)
-    cols[2].metric('已收录对应 · 人工确认',f'{confirmed}/{groups}')
-    st.info('目录项开始整理只表示已有片段。全文单元总数尚未建立，因此不报告全文收录百分比。AI扫描校订与人工对应确认分别统计。')
-    st.dataframe(coverage_table(data,reviews),hide_index=True)
-    st.caption('目录起始页来自目录图像，用于安排整理；并不表示该节所有页已建立原页映射。')
-    readers=st.container(horizontal=True)
-    for row in rows:
-        if row['groups']:
-            a=next(a for a in data['alignments'] if a['section_id'] in row['section_ids'])
-            if readers.button(f'阅读已收录部分：{row["title"]}',key='coverage_'+row['id'],icon=':material/menu_book:'):
-                request_jump(a['id'])
-    st.download_button('导出覆盖清单与计算依据',json.dumps(dict(plan=plan,coverage=rows,
-        denominator_note='checked_ratio分母为已收录文本单元；confirmed_ratio分母为已收录对应组；全文分母未知时collected_ratio=null。'),ensure_ascii=False,indent=2),
-        file_name='research-coverage.json',mime='application/json')
 
 
 def render_statistics(data,reviews,show_unit):

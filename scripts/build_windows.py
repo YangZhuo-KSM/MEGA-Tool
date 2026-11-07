@@ -1,4 +1,4 @@
-"""Reproducible folder distribution; original PDFs and personal reviews excluded."""
+"""Reproducible public Windows folder distribution."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,13 +14,14 @@ def main():
         '--name','Mega2','--distpath',str(ROOT/'dist'),'--workpath',str(ROOT/'build/windows'),
         '--specpath',str(ROOT/'build'),'--paths',str(ROOT),'--collect-all','streamlit',
         '--collect-all','altair','--collect-all','pypdfium2','--collect-submodules','paris',
+        '--exclude-module','paris.dev_ui',
         '--copy-metadata','streamlit','--copy-metadata','pypdfium2',
         '--hidden-import','tkinter','--hidden-import','tkinter.messagebox',
         '--hidden-import','streamlit.web.bootstrap','--hidden-import','pypdf',
         str(ROOT/'desktop_launcher.py')],cwd=ROOT,check=True)
     for name in ('app.py','local_sources.example.json'):
         shutil.copy2(ROOT/name,TARGET/name)
-    for name in ('corpus.json','coverage_plan.json','sampling_plan.json','extraction.json'):
+    for name in ('corpus.json','coverage_plan.json','extraction.json'):
         dest=TARGET/'data'/name; dest.parent.mkdir(exist_ok=True)
         shutil.copy2(ROOT/'data'/name,dest)
     (TARGET/'.streamlit').mkdir(exist_ok=True)
