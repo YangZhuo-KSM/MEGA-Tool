@@ -77,9 +77,10 @@ def review_badge(alignment):
     state,record=review_state(data,alignment,reviews)
     text=STATE_LABELS[state]
     if state=='manually_verified':
-        st.success(f'{text} · {record["reviewer"] if record else alignment["verified_by"]}')
+        st.badge(f'{text} · {record["reviewer"] if record else alignment["verified_by"]}',color='green',icon=':material/verified:')
     else:
-        st.info(text)
+        st.badge(text,color={'uncertain':'orange','automatically_aligned':'gray','stale':'red'}[state],
+                 icon=':material/history:' if state=='stale' else None)
     if record and record.get('note'):
         st.caption('核验备注：'+record['note'])
 
@@ -146,7 +147,7 @@ elif mode=='页码索引':
 
 elif mode=='版本比较':
     st.subheader('查看同语种文本差异')
-    st.caption('红色删除线为左侧独有内容，绿色下划线为右侧新增内容；不判断哪种表述更优。')
+    st.markdown('<div class="subtle"><del>左侧独有内容</del>　<ins>右侧新增内容</ins>　不判断哪种表述更优。</div>',unsafe_allow_html=True)
     if not data['comparisons']:
         st.info('比较功能已就绪；已核对的同语种比较样本尚未录入。')
     else:
@@ -202,9 +203,10 @@ else:
                     for u in group:
                         show_unit(u,prefix='review')
             with st.form(f'review_form_{a["id"]}'):
-                reviewer=st.text_input('核验人',key=f'name_{a["id"]}')
+                top=st.columns(2)
+                reviewer=top[0].text_input('核验人',key=f'name_{a["id"]}')
+                decision=top[1].selectbox('结论',['确认对应','保留待审'],key=f'decision_{a["id"]}')
                 note=st.text_area('核验说明',key=f'note_{a["id"]}')
-                decision=st.selectbox('结论',['确认对应','保留待审'],key=f'decision_{a["id"]}')
                 checked=st.checkbox('我已查看本组原文、译文与来源页码',key=f'checked_{a["id"]}')
                 if st.form_submit_button('保存我的核验'):
                     if not checked:

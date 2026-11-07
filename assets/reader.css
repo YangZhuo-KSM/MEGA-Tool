@@ -26,7 +26,8 @@
 .reading[lang="de"], .reader-text[lang="de"] {hyphens:auto}
 .reading[lang="zh"], .reader-text[lang="zh"] {line-height:1.95;letter-spacing:.01em}
 
-.group-heading {border-top:1px solid var(--rule);margin-top:1.2rem;padding:.6rem 0 .3rem;font-size:.875rem;color:var(--muted)}
+[class*="st-key-grouphead_"] {border-top:1px solid var(--rule);padding-top:.5rem;margin-top:1.2rem}
+.group-heading {padding:.6rem 0 .3rem;font-size:.875rem;color:var(--muted)}
 .group-heading small {color:var(--muted)}
 .focus-heading, .focused-text {border-left:3px solid var(--brass);padding-left:.75rem}
 .result-context {line-height:1.85;margin:.5rem 0;white-space:pre-wrap;overflow-wrap:anywhere}

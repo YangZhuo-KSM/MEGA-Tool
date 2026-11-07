@@ -125,7 +125,7 @@ def render_reader(data, reviews, preview):
             state_text={'manually_verified':'对应已人工确认','uncertain':'对应待确认','stale':'原确认已过期','automatically_aligned':'自动对齐 · 待确认'}[state]
             state_color={'manually_verified':'green','uncertain':'orange','stale':'red','automatically_aligned':'gray'}[state]
             state_icon={'manually_verified':':material/verified:','stale':':material/history:'}.get(state)
-            head=st.container(horizontal=True,vertical_alignment='center')
+            head=st.container(horizontal=True,vertical_alignment='center',key=f'grouphead_{aid}')
             head.markdown(f'<div class="group-heading {"focus-heading" if focused else ""}">{html.escape(group["label"])}</div>',unsafe_allow_html=True)
             head.badge(state_text,color=state_color,icon=state_icon)
             de,zh=aligned_units(data,group)
