@@ -1,4 +1,5 @@
 """Coverage and scoped, reproducible term research surfaces."""
+import altair as alt
 import csv
 import hashlib
 import io
@@ -73,7 +74,14 @@ def render_statistics(data,reviews,show_unit):
     if not primary: st.info('已包含比较版本：同一内容的不同出版版本分别计数，导出按edition_id区分。')
     summary_rows=[{'查询':r['query'],'专题':r['section'],'出现次数':r['count'],'范围内文本单元':r['units']} for r in report['summary']]
     if any(r['出现次数']>0 for r in summary_rows):
-        st.bar_chart(summary_rows,x='专题',y='出现次数',color='查询',horizontal=False,stack=False)
+        num_topics=len({r['专题'] for r in summary_rows})
+        num_queries=len(report['scope']['queries'])
+        chart=alt.Chart(alt.Data(values=summary_rows)).mark_bar().encode(
+            y=alt.Y('专题:N',sort='-x',axis=alt.Axis(labelLimit=260,title=None)),
+            x=alt.X('出现次数:Q',title='出现次数'),
+            color=alt.Color('查询:N'),
+            yOffset='查询:N')
+        st.altair_chart(chart,width='stretch',height=60+28*num_topics*max(1,num_queries))
     st.dataframe(summary_rows,hide_index=True)
     if not report['hits']: st.info('当前范围无命中。可调整查询或筛选；空结果也可导出。')
     output=io.StringIO(newline='')

@@ -36,7 +36,8 @@ mark {background:#F3E3A6;color:var(--ink);padding:0 .08rem;border-radius:2px}
 .editorial-mark {text-decoration:underline dotted var(--brass);text-underline-offset:.25em;background:#F6EEDC}
 ins {background:#DCEBDF;color:#1F4D33;text-decoration:underline}
 del {background:#F3DEDA;color:#7A2E22;text-decoration:line-through}
-[data-testid="stMetricValue"] {font-family:"Source Serif",serif}
+h1,h2,h3,h4 {text-wrap:balance}
+[data-testid="stMetricValue"] {font-family:"Source Serif",serif;font-variant-numeric:tabular-nums}
 
 :focus-visible {outline:2px solid var(--mega-blue);outline-offset:2px}
 @media (prefers-reduced-motion: reduce) {* {transition:none!important;animation:none!important}}

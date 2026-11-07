@@ -99,9 +99,9 @@ def render_reader(data, reviews, preview):
         st.session_state['reading_page']=ids[position+delta]
         st.session_state.pop('reading_focus',None)
     nav=st.container(horizontal=True,vertical_alignment='center',gap='medium')
-    nav.button('上一阅读页',key='reading_prev',icon=':material/chevron_left:',shortcut='Left',disabled=position==0,on_click=turn,args=(-1,))
+    nav.button('上一阅读页',key='reading_prev',shortcut='Left',disabled=position==0,on_click=turn,args=(-1,))
     nav.caption(f'{sections[section_id]["title"]} · 阅读页 {page["number"]} / {len(pages)}')
-    nav.button('下一阅读页',key='reading_next',icon=':material/chevron_right:',icon_position='right',shortcut='Right',disabled=position==len(ids)-1,on_click=turn,args=(1,))
+    nav.button('下一阅读页',key='reading_next',shortcut='Right',disabled=position==len(ids)-1,on_click=turn,args=(1,))
     st.caption(sections[section_id]['coverage'])
     focus=st.session_state.get('reading_focus',{})
     if focus.get('alignment_id') in page['alignment_ids']:
