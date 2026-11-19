@@ -8,7 +8,9 @@
 
 [English README](README.md) · [后续收录计划](#后续收录计划)
 
-![德中连续对读界面](docs/screenshots/reader-desktop.jpg)
+![Mega2 界面预览中的德中连续对读](docs/screenshots/mega2-reader-preview.png)
+
+*Mega2 界面预览。*
 
 ## 为什么做这个工具
 
@@ -34,7 +36,7 @@ MEGA Tool 就是从这个实际研究工作流出发设计的。
 
 按照具体版本生成可复制的论文引用；本地配置对应 PDF 后，可以进一步打开来源页进行核对。
 
-![词句定位与页码工作流](docs/screenshots/locator-v021.jpg)
+![Mega2 界面预览中的词句定位与印刷页码](docs/screenshots/mega2-locator-preview.png)
 
 项目还包括版本比较、术语分布、覆盖清单和研究数据审核等功能。
 
