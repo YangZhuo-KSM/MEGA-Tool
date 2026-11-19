@@ -8,7 +8,9 @@ The [current release](#current-release) covers the three manuscripts that make u
 
 [中文说明](README_zh.md) · [Roadmap](#roadmap)
 
-![Parallel German–Chinese reading interface](docs/screenshots/reader-desktop.jpg)
+![Parallel German–Chinese reading in the Mega2 interface preview](docs/screenshots/mega2-reader-preview.png)
+
+*Mega2 interface preview.*
 
 ## Why I built this
 
@@ -34,7 +36,7 @@ Search with a German or Chinese word, phrase, or passage; inspect contextual can
 
 Generate source-specific academic citations and, when the corresponding local PDF is available, open the source page for direct verification.
 
-![Passage locating and page-reference workflow](docs/screenshots/locator-v021.jpg)
+![Passage locating and page references in the Mega2 interface preview](docs/screenshots/mega2-locator-preview.png)
 
 The project also includes cross-version comparison, term-distribution analysis, coverage tracking, and a review interface for research data.
 
