@@ -13,7 +13,9 @@ button, textarea { font: inherit; border: 1px solid #D8DCD5; border-radius: 6px;
 button { padding: 5px 12px; color: #23466E; cursor: pointer; }
 button:hover { background: #E8EBE6; }
 :focus-visible { outline: 2px solid #23466E; outline-offset: 2px; }
-textarea { flex: 1; min-width: 0; padding: 4px; resize: none; color: inherit; }
+textarea { flex: 1; min-width: 0; padding: 5px 12px; resize: none; color: #242638;
+  background: #faf9f5; border: 1px solid #d5d0c5; border-radius: 1rem; }
+textarea:focus-visible { outline-color: #30354f; }
 </style>
 <button id="copy" type="button">复制引用</button><span id="status" role="status"></span>
 <textarea id="fallback" aria-label="手动复制引用文本" rows="1" hidden readonly></textarea>

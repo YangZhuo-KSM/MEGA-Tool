@@ -64,7 +64,7 @@ def test_followup_failure_keeps_prior_answer_and_new_question_can_abstain(resear
     submit(app, QUESTION)
     previous = app.session_state['qa_last_result']
     ask.side_effect = RuntimeError('服务暂时不可用')
-    app.radio(key='qa_mode').set_value('追问上次答案')
+    assert not any(item.key == 'qa_mode' for item in app.radio)
     submit(app, '为什么？')
     assert ask.call_args.kwargs['previous'] == previous
     assert any('服务暂时不可用' in item.value for item in app.error)
@@ -74,9 +74,8 @@ def test_followup_failure_keeps_prior_answer_and_new_question_can_abstain(resear
 
     ask.side_effect = None
     ask.return_value = {'question': '未收录的问题', 'terms': [], 'candidates': [], 'claims': []}
-    app.radio(key='qa_mode').set_value('新问题')
     submit(app, '未收录的问题')
-    assert ask.call_args.kwargs['previous'] is None
+    assert ask.call_args.kwargs['previous'] == previous
     assert any('未找到足以回答' in item.value for item in app.info)
     assert not any(QUOTE in block.value for block in app.markdown)
 

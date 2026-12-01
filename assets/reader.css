@@ -35,6 +35,58 @@ del {background:#F3DEDA;color:#7A2E22;text-decoration:line-through}
 h1,h2,h3,h4 {text-wrap:balance}
 [data-testid="stMetricValue"] {font-family:"Source Serif",serif;font-variant-numeric:tabular-nums}
 
+/* Keep the control mechanics native; the field surface follows the surrounding page. */
+.stApp {
+  --field-paper: #faf9f5;
+  --field-edge: var(--rule);
+  --field-focus: var(--mega-blue);
+  --field-radius: 1rem;
+}
+[data-testid="stSidebar"] {
+  --field-paper: #f6f6f1;
+  --field-edge: var(--side-line);
+  --field-focus: var(--side-cloth);
+}
+.stApp :is([data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
+           [data-testid="stNumberInputContainer"], :where([data-testid="stSelectbox"]) div:has(> [role="combobox"])),
+.stApp [data-testid="stForm"]:has(.st-key-qa_draft) {
+  background: var(--field-paper);
+  border: 1px solid var(--field-edge);
+  border-radius: var(--field-radius);
+}
+.stApp :is([data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
+           [data-testid="stNumberInputContainer"], :where([data-testid="stSelectbox"]) div:has(> [role="combobox"])):focus-within,
+.stApp [data-testid="stForm"]:has(.st-key-qa_draft):focus-within {
+  border-color: var(--field-focus);
+  outline: 1px solid var(--field-focus);
+}
+.stApp [data-testid="stTextInputField"], .stApp [data-testid="stNumberInputField"],
+.stApp [data-testid="stTextAreaRootElement"] textarea {
+  padding-inline: .9rem;
+  background: transparent;
+}
+.stApp [data-testid="stTextAreaRootElement"] textarea {padding-block: .7rem;}
+.stApp [data-testid="stForm"]:has(.st-key-qa_draft) {
+  padding: .5rem .65rem .6rem;
+  border-radius: 1.25rem;
+}
+.stApp [data-testid="stForm"] .st-key-qa_draft [data-testid="stTextAreaRootElement"] {
+  border: none;
+  outline: none;
+  background: transparent;
+}
+.stApp .st-key-qa_draft textarea {padding: .4rem .45rem; resize: none;}
+[data-testid="stForm"]:has(.st-key-qa_draft) > [data-testid="stVerticalBlock"] {gap: .2rem;}
+[data-testid="stForm"]:has(.st-key-qa_draft) [data-testid="stElementContainer"]:has([data-testid="stFormSubmitButton"]) {
+  align-self: flex-end;
+  width: fit-content;
+}
+.stApp .st-key-qa_submit button {
+  min-height: 2.75rem;
+  border-radius: 2rem;
+  padding-inline: 1.2rem;
+}
+
 :focus-visible {outline:2px solid var(--mega-blue);outline-offset:2px}
 @media (max-width: 640px) {
   [class*="st-key-page_sources_"] [data-testid="stHorizontalBlock"] {gap:.25rem}

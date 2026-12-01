@@ -5,7 +5,10 @@ from .search import find_spans
 
 
 SEARCH_PROMPT = """你为《1844年经济学哲学手稿》和穆勒笔记的德中对读语料拟定字面检索词。
-根据问题和可选的上一轮语境，返回 JSON 对象，例如 {"terms":["生产者","产品","Produzent"]}。
+在同一条 JSON 回复中给出检索词和提问关系，例如 {"relation":"new","terms":["生产者","产品","Produzent"]}。
+relation 只能是 new 或 followup。首问用 new。有上轮摘要时，判断本题是否需要它才能理解：
+延续论证、指代引文或要求比较上轮内容，用 followup；能够独立理解的新问题用 new，即使主题相近。
+new 只按本题拟词，followup 结合上轮补足指代。若用户明示换题，以新问题为准。
 用 3–8 个能独立查找的德文或中文短语，保留问题中特定的原词，兼顾可能出现的
 历史拼写及译法。优先选择贴合问题、区分度高的表达。检索词只代表线索。若追问明确
 要求上一段或下一段，在同一 JSON 对象中加 "neighbor":"before" 或 "neighbor":"after"。"""
@@ -103,24 +106,30 @@ def _validated_claims(answer, sources):
 def ask(data, question, complete, previous=None):
     """Make up to two model calls. Return claims=[] when the evidence is insufficient.
 
-    `previous` may contain the immediately preceding successful result for a follow-up.
+    The search plan decides whether the preceding result is relevant to this turn.
     Errors in transport, response format or cited evidence are raised to the caller.
     """
     question = question.strip()
     if not 1 <= len(question) <= 500:
         raise ValueError('请输入 1 至 500 字的研究问题。')
     context = {'question': question}
-    prior_ids = []
+    search_context = context.copy()
     if previous:
         prior_claims = previous['claims'][:4]
-        context['previous'] = dict(question=previous['question'][:500],
-                                   points=[dict(text=c['text'][:240],
-                                                unit_ids=[e['unit_id'] for e in c['evidence']])
-                                           for c in prior_claims])
+        search_context['previous'] = {
+            'question': previous['question'][:500],
+            'points': [dict(text=c['text'][:240], unit_ids=[e['unit_id'] for e in c['evidence']])
+                       for c in prior_claims],
+        }
+    plan = complete(SEARCH_PROMPT, search_context)
+    terms = _search_terms(plan, question)
+    prior_ids = []
+    if previous and plan.get('relation') not in ('new', 'followup'):
+        raise ValueError('未能判断本题是否承接上文，请重试。')
+    if previous and plan['relation'] == 'followup':
+        context['previous'] = search_context['previous']
         prior_ids = list(dict.fromkeys(e['alignment_id'] for c in prior_claims
                                        for e in c['evidence']))[:2]
-    plan = complete(SEARCH_PROMPT, context)
-    terms = _search_terms(plan, question)
     ranked = retrieve(data, terms, limit=MAX_CANDIDATES)
     groups = index(data['alignments'])
     units = index(data['units'])

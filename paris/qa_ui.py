@@ -51,21 +51,16 @@ def render_qa(data):
             if st.session_state.pop('qa_clear_draft', False):
                 st.session_state['qa_draft'] = ''
             with st.form('qa_form', border=False):
-                mode = '新问题'
-                if last_result is not None:
-                    mode = st.radio('提问方式', ['新问题', '追问上次答案'],
-                                    horizontal=True, key='qa_mode', label_visibility='collapsed')
                 question = st.text_area('研究问题', max_chars=500, key='qa_draft',
-                                        label_visibility='collapsed' if last_result is not None else 'visible',
-                                        placeholder='例如，对象化在什么条件下表现为对象的丧失？')
-                st.caption('问题和候选原文将发给 DeepSeek；追问时附上轮问答摘要。')
-                submitted = st.form_submit_button('提问', key='qa_submit')
+                                        height=80, label_visibility='collapsed',
+                                        placeholder='继续追问，或问一个新问题…' if last_result
+                                        else '例如，对象化在什么条件下表现为对象的丧失？')
+                submitted = st.form_submit_button('提问', key='qa_submit', type='primary')
             if submitted:
                 if question.strip():
-                    previous = last_result if mode == '追问上次答案' else None
                     try:
                         with st.spinner('正在检索语料并核对引文…'):
-                            answer = qa.ask(data, question.strip(), qa_api.complete, previous=previous)
+                            answer = qa.ask(data, question.strip(), qa_api.complete, previous=last_result)
                     except (ValueError, RuntimeError, OSError) as error:
                         st.error(f'本次提问未完成。{error}')
                     else:

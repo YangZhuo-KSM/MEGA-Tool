@@ -92,9 +92,31 @@ def test_request_and_source_budget():
 def test_followup_can_use_preceding_group_even_if_terms_miss():
     api, _ = replies({'terms': ['产品']}, response())
     previous = ask(corpus(), '人和自己的造物有什么关系？', api)
-    api, calls = replies({'terms': ['假定'], 'neighbor': 'before'}, response('zh_A', '使用条件'))
+    api, calls = replies({'relation': 'followup', 'terms': ['假定'], 'neighbor': 'before'},
+                         response('zh_A', '使用条件'))
     second = ask(corpus(), '前一段所说的条件呢？', api, previous=previous)
     assert second['candidates'] == ['A', 'B']
     assert second['claims'][0]['evidence'][0]['alignment_id'] == 'A'
     assert calls[0]['previous']['question'] == previous['question']
+    assert len(calls) == 2
+    assert calls[1]['previous'] == calls[0]['previous']
     assert 'previous' not in second
+
+
+def test_new_topic_drops_prior_summary_anchors_and_neighbors():
+    api, _ = replies({'terms': ['产品']}, response())
+    previous = ask(corpus(), '生产者与产品有什么关系？', api)
+    api, calls = replies({'relation': 'new', 'terms': ['无关段落'], 'neighbor': 'before'},
+                         response('zh_C', '一个无关段落。'))
+    result = ask(corpus(), '换个问题', api, previous=previous)
+    assert len(calls) == 2
+    assert 'previous' in calls[0] and 'previous' not in calls[1]
+    assert result['candidates'] == ['C']
+    assert {s['alignment_id'] for s in calls[1]['sources']} == {'C'}
+
+
+def test_invalid_relation_does_not_trigger_another_call():
+    api, calls = replies({'terms': ['产品'], 'relation': 'maybe'})
+    with pytest.raises(ValueError, match='承接上文'):
+        ask(corpus(), '为什么？', api, previous=dict(question='原问题', claims=[]))
+    assert len(calls) == 1
