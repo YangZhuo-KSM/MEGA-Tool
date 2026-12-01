@@ -50,8 +50,6 @@ In my undergraduate research on the young Marx’s dialectics and his relationsh
 
 I also designed the interface. The indigo, russet and gold of a bound MEGA² set appear in the small two-volume mark at the top of the sidebar. Song-style Chinese lettering and a bookmark on a pale blue-grey ground make the sidebar read like a table of contents, leaving room for the two texts. On the Q&A page, I moved edition and page references to footnotes at the end of the answer. A circled number after each quotation lets the reader follow the explanation and open the source at the point where a claim needs checking.
 
-I checked the first 24 German–Chinese alignments by hand. As the corpus grew, I introduced stratified sampling and targeted review of doubtful passages. Codex assisted with data preparation, Python and Streamlit implementation, debugging and automated testing.
-
 ## Corpus
 
 The three 1844 manuscripts pair the German text in MEGA² I/2 with volume 3 of the Chinese collected works. The Mill notes pair MEGA² IV/2 with the notes printed as an appendix to the Chinese standalone edition of the *1844 Manuscripts*.
