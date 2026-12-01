@@ -14,6 +14,7 @@ from paris.annotations import unit_issues,annotated_html
 from paris.citations import reference
 from paris.reader_ui import render_reader,render_locator,consume_jump,source_tools
 from paris.research_ui import render_statistics
+from paris.qa_ui import render_qa
 
 is_developer=developer_mode()
 if is_developer:
@@ -92,6 +93,7 @@ if mode=='德中对读':
     render_reader(data,reviews,preview)
 
 elif mode=='页码索引':
+    render_qa(data)
     render_locator(data,preview)
     if st.toggle('高级页码核验（含 PDF 页序）',key='advanced_pages'):
         st.caption('页码按已核对的原件逐页匹配。更换原件后需重新核对。')
