@@ -1,65 +1,32 @@
 """Research Q&A workspace and the reading selection dialog."""
-from html import escape
 from functools import partial
 
 import streamlit as st
 
 from . import qa, qa_api
-from .citations import reference
-from .corpus import ROOT, index
+from .corpus import ROOT
+from .qa_footnotes import render_result
 from .qa_settings import active_connection, connection_fields, show_connection
-from .reader_ui import request_jump
-from .reading import reading_targets
-
-
-def render_result(data, result, key_prefix='qa'):
-    st.markdown(f'<h3>{escape(result["question"])}</h3>', unsafe_allow_html=True)
-    if result.get('selection') and key_prefix == 'qa':
-        st.text(result['selection']['text'])
-    if not result['claims']:
-        st.info('未找到足以回答这个问题的原文。可以换个词，或限定到一篇手稿。')
-        terms = [term for term in result['terms'] if term != result['question']]
-        if terms:
-            st.text('已检索：' + ' · '.join(terms))
-        return
-
-    units = index(data['units'])
-    st.caption('AI 解读')
-    for claim_number, claim in enumerate(result['claims']):
-        st.markdown(f'<p>{escape(claim["text"])}</p>', unsafe_allow_html=True)
-        for evidence_number, evidence in enumerate(claim['evidence']):
-            unit_id = evidence['unit_id']
-            unit = units[unit_id]
-            quote = evidence['quote']
-            source = reference(data, unit)
-            st.markdown(f'<blockquote data-qa-units="{escape(unit_id)}">{escape(quote)}</blockquote>', unsafe_allow_html=True)
-            citation = source['plain'] or source['short']
-            if len(source['locations']) > 1:
-                citation += '（页码为整段范围）'
-            st.caption(citation)
-            for note in source['notes']:
-                st.caption(note)
-            for target in reading_targets(data, unit_id):
-                group_id = target['alignment_id']
-                key = f'{key_prefix}_read_{claim_number}_{evidence_number}_{group_id}'
-                if st.button('对读这段引文', key=key):
-                    request_jump(group_id, unit_id, quote, via=target['via_comparison'])
 
 
 def render_qa(data):
     last_result = st.session_state.get('qa_last_result')
     connection = active_connection()
     with st.container(key='qa_panel'):
-        with st.container(horizontal=True, vertical_alignment='center'):
-            if st.button('连接模型', icon=':material/tune:', key='qa_connect'):
-                show_connection()
-            if connection:
+        if last_result is not None:
+            st.title('原典问答')
+        if connection is not None:
+            with st.container(horizontal=True, horizontal_alignment='right', vertical_alignment='center'):
                 st.text(connection.model)
+                if st.button('连接模型', icon=':material/tune:', type='tertiary', key='qa_connect'):
+                    show_connection()
         if notice := st.session_state.pop('qa_connection_notice', None):
             st.success(notice)
         if last_result is not None:
             render_result(data, last_result)
-        if connection is not None:
+        with st.container(key='qa_welcome' if last_result is None else 'qa_reply'):
+            if last_result is None:
+                st.title('跟MEGA-Tool AI聊聊疑惑？', anchor=False, text_alignment='center')
             if st.session_state.pop('qa_clear_draft', False):
                 st.session_state['qa_draft'] = ''
             with st.form('qa_form', border=False):
@@ -67,9 +34,14 @@ def render_qa(data):
                                         height=80, label_visibility='collapsed',
                                         placeholder='继续追问，或问一个新问题…' if last_result
                                         else '例如，对象化在什么条件下表现为对象的丧失？')
-                submitted = st.form_submit_button('提问', key='qa_submit', type='primary')
+                if connection is None:
+                    submitted = st.form_submit_button('连接模型', key='qa_connect', type='primary')
+                else:
+                    submitted = st.form_submit_button('提问', key='qa_submit', type='primary')
             if submitted:
-                if question.strip():
+                if connection is None:
+                    show_connection()
+                elif question.strip():
                     try:
                         with st.spinner('正在检索语料并核对引文…'):
                             answer = qa.ask(data, question.strip(), partial(qa_api.complete, connection=connection),
@@ -82,8 +54,6 @@ def render_qa(data):
                         st.rerun()
                 else:
                     st.warning('请先输入研究问题。')
-        else:
-            st.caption('连接模型后即可提问。')
 
 
 SELECTION_FORM = '''<form popover="auto" class="qa-selection" aria-label="划词问答">

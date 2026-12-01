@@ -49,6 +49,19 @@ export default function ({parentElement, setTriggerValue}) {
     clearTimeout(timer);
     timer = setTimeout(showSelection, 160);
   }
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a.qa-note-ref');
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const note = document.getElementById(link.hash.slice(1));
+    if (!note?.classList.contains('qa-footnote-entry')) return;
+    event.preventDefault();
+    note.scrollIntoView({block: 'center', behavior: 'instant'});
+    note.focus({preventScroll: true});
+    note.classList.remove('qa-footnote-pulse');
+    // Restart the single pulse even when the same citation is activated twice.
+    void note.offsetWidth;
+    note.classList.add('qa-footnote-pulse');
+  }, options);
   document.addEventListener('pointerdown', event => {
     if (!form.contains(event.target)) { dragging = true; hide(); }
   }, options);

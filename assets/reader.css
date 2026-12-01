@@ -81,10 +81,27 @@ h1,h2,h3,h4 {text-wrap:balance}
   align-self: flex-end;
   width: fit-content;
 }
-.stApp .st-key-qa_submit button {
+.stApp [data-testid="stForm"] :is(.st-key-qa_submit, .st-key-qa_connect) button {
   min-height: 2.75rem;
   border-radius: 2rem;
   padding-inline: 1.2rem;
+}
+
+.st-key-qa_welcome {
+  max-width: 48rem;
+  margin-inline: auto;
+  min-height: max(15rem, calc(100dvh - 10rem));
+  justify-content: center;
+  gap: 1.25rem;
+}
+.st-key-qa_welcome h1 {
+  padding: 0;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+@media (max-width: 640px) {
+  /* The mobile sidebar toggle occupies the fixed top bar. */
+  .block-container:has(.st-key-qa_panel) {padding-top: 4.5rem;}
+  .st-key-qa_welcome {min-height: max(12rem, calc(100dvh - 14rem));}
 }
 
 :focus-visible {outline:2px solid var(--mega-blue);outline-offset:2px}
@@ -107,3 +124,18 @@ h1,h2,h3,h4 {text-wrap:balance}
 .qa-selection button[type=submit] {color:#fff; background:#963825;}
 .qa-selection button[type=submit]:disabled {opacity:.5;}
 .qa-selection button[type=button] {background:transparent; color:var(--muted);}
+
+.qa-cited-claim {line-height:1.9; overflow-wrap:anywhere;}
+.qa-cited-claim q {quotes:"“" "”";color:var(--ink);}
+.qa-cited-claim sup {font-size:.8em;line-height:0;user-select:none;}
+.qa-cited-claim .qa-note-ref {color:var(--mega-blue);text-decoration:none;padding-inline:.1em;}
+.qa-cited-claim .qa-note-ref:hover {text-decoration:underline;}
+.qa-footnote-title {border-top:1px solid var(--rule);padding-top:1rem;}
+.qa-footnote-entry {font-size:.875rem;line-height:1.65;color:var(--muted);overflow-wrap:anywhere;}
+[class*="_footnote_row_"] [data-testid="stExpander"] summary p {font-size:.8rem;}
+[class*="_footnote_row_"] [data-testid="stExpander"]:has(details:not([open])) {
+  flex:0 0 auto; width:fit-content;
+}
+.qa-footnote-pulse {animation:qa-footnote-pulse 1.25s ease-in-out 1;}
+@keyframes qa-footnote-pulse {0%,100%{color:var(--muted)}40%{color:#963825}}
+@media (prefers-reduced-motion:reduce) {.qa-footnote-pulse{animation:none;}}

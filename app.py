@@ -86,7 +86,8 @@ mode=st.sidebar.radio('工作区',list(WORKSPACE_ICONS),key='workspace',label_vi
 st.set_page_config(page_title=f'{mode} · Mega2',page_icon=':material/menu_book:',layout='wide')
 st.html(Path(__file__).resolve().parent/'assets'/'reader.css')
 st.html(Path(__file__).resolve().parent/'assets'/'binding.css')
-st.title(mode)
+if mode != '原典问答':
+    st.title(mode)
 if is_developer:
     verified=dev_ui.render_sidebar_metrics(data,reviews)
 
