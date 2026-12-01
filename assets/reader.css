@@ -92,3 +92,18 @@ h1,h2,h3,h4 {text-wrap:balance}
   [class*="st-key-page_sources_"] [data-testid="stHorizontalBlock"] {gap:.25rem}
 }
 @media (prefers-reduced-motion: reduce) {* {transition:none!important;animation:none!important}}
+
+.qa-selection[popover] {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box;
+  width: min(22rem, calc(100vw - 16px)); padding: .7rem .85rem;
+  color: var(--ink); background: var(--field-paper, #faf9f5);
+  border: 1px solid var(--rule); border-radius: 1rem;
+  box-shadow: 0 4px 16px #24263820; font: inherit;
+}
+.qa-selection .selection-heading, .qa-selection .selection-question {display:flex; gap:.6rem; align-items:center;}
+.qa-selection q {flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted);}
+.qa-selection input {min-width:0; flex:1; background:transparent; color:inherit; border:0; padding:.45rem .2rem; font:inherit;}
+.qa-selection button {border:0; cursor:pointer; padding:.4rem .75rem; font:inherit; border-radius:1rem;}
+.qa-selection button[type=submit] {color:#fff; background:#963825;}
+.qa-selection button[type=submit]:disabled {opacity:.5;}
+.qa-selection button[type=button] {background:transparent; color:var(--muted);}

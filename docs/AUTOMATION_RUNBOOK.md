@@ -10,7 +10,7 @@
 
 每次定时任务使用独立新对话并直接操作本地项目 `C:/MEGA_Tool`。开始任何修改前依次读取：
 
-1. 全局 `C:/Users/szyz2/.codex/AGENTS.md`；
+1. 全局 Codex 配置目录中的 `AGENTS.md`（默认为 `~/.codex/AGENTS.md`）；
 2. `Scope.md`、`To_do.md`、`Status.md`、`project_handoff.md`；
 3. `PLAN.md`、`docs/DATA_MODEL.md`、`docs/CODE_GUIDE.md`；
 4. 本文件与 `docs/AUTOMATION_LESSONS.md`。

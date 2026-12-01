@@ -120,3 +120,37 @@ def test_invalid_relation_does_not_trigger_another_call():
     with pytest.raises(ValueError, match='承接上文'):
         ask(corpus(), '为什么？', api, previous=dict(question='原问题', claims=[]))
     assert len(calls) == 1
+
+
+def test_selected_edition_and_passage_survive_empty_search():
+    data = corpus()
+    quote = '另一版本的原话'
+    data['units'].append(dict(id='zh_other', language='zh', sequence=0, text='前文' * 1000 + quote))
+    data['comparisons'] = [dict(id='edition_pair', left_ids=['zh_B'], right_ids=['zh_other'])]
+    selection = dict(units='zh_other', text=quote)
+    api, calls = replies({'terms': []}, response('zh_other', quote))
+    result = ask(data, '这句话是什么意思？', api, selection=selection)
+    assert len(calls) == 2
+    assert calls[0]['selection'] == calls[1]['selection'] == result['selection']
+    source = calls[1]['sources'][0]
+    assert source['unit_id'] == 'zh_other' and quote in source['text']
+    assert len(source['text']) <= SIDE_CHAR_LIMIT
+    assert result['claims'][0]['evidence'] == [dict(unit_id='zh_other', alignment_id='B', quote=quote)]
+    api, calls = replies({'relation': 'followup', 'terms': []}, response('zh_other', quote))
+    ask(data, '那这个词呢？', api, previous=result)
+    assert calls[0]['previous']['selection'] == calls[1]['selection'] == result['selection']
+    assert calls[1]['sources'][0]['unit_id'] == 'zh_other'
+    api, calls = replies({'relation': 'new', 'terms': ['无关段落']}, response('zh_C', '无关段落'))
+    new = ask(data, '另一个问题', api, previous=result)
+    assert 'selection' not in new and 'selection' not in calls[1] and 'previous' not in calls[1]
+
+
+@pytest.mark.parametrize('selection', [
+    dict(units='zh_B', text='选错段落'), dict(units='de_A de_B', text='Dokument'),
+    dict(units='missing', text='原话'), dict(units='zh_B', text='长' * 501),
+])
+def test_unverifiable_selection_does_not_make_an_api_call(selection):
+    api, calls = replies()
+    with pytest.raises(ValueError, match='选'):
+        ask(corpus(), '解释', api, selection=selection)
+    assert not calls

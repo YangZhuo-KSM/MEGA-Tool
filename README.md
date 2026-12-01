@@ -84,7 +84,7 @@ The application is built with **Python** and **Streamlit**. Research data are st
 
 Core modules separate corpus loading, reading-page generation, search, page locating, citation generation, comparison, statistics, and review logic. Automated tests cover data integrity and the main reading/search/page workflows.
 
-Reading, literal search and citations work offline. The source version also offers optional research Q&A under the page index (页码索引 → 原典问答). Set `DEEPSEEK_API_KEY` in the environment before launching the app. The default model is `deepseek-flash`. Set `MEGA_QA_MODEL` to select a different DeepSeek chat model with JSON output.
+Reading, literal search and citations work offline. Open Research Q&A (原典问答) in the sidebar, or select a passage in the bilingual reader to ask about it in place. Set `DEEPSEEK_API_KEY` in the environment before launching the app. The default model is `deepseek-flash`. Set `MEGA_QA_MODEL` to select a different DeepSeek chat model with JSON output.
 
 Ask a new question or follow up in the same field. DeepSeek receives the question and, when available, a summary of the previous turn. It decides whether the question continues that turn while proposing search terms. The app retrieves bilingual passages locally and sends the question and selected text for an answer. Only follow-ups carry the earlier summary and evidence into this step. Quotes are checked against local text units. Edition and printed-page references come from local records. API usage is billed to the configured account.
 

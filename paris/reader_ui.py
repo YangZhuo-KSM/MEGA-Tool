@@ -53,7 +53,7 @@ def reading_unit(data, unit, query, case, word, preview, key, focused=False):
     issues=unit_issues(data,unit['id'])
     marked=annotated_html(unit['text'],find_spans(unit['text'],query,case,word),issues)
     st.caption(reference(data,unit)['short'])
-    st.markdown(f'<div class="reader-text {"focused-text" if focused else ""}" lang="{unit["language"]}">{marked}</div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="reader-text {"focused-text" if focused else ""}" data-qa-units="{html.escape(unit["id"])}" lang="{unit["language"]}">{marked}</div>',unsafe_allow_html=True)
     for issue in issues:
         if issue['kind']=='semantic_doubt':
             st.warning(f'语义存疑 · 按底本照录：{issue["current_reading"]}。{issue["note"]}',icon=':material/edit_note:')
@@ -189,7 +189,7 @@ def render_locator(data, preview):
             st.markdown('### '+hit['reference']['short'])
             st.caption(f'{unit["label"]} · {hit["count"]} 处命中')
             for snippet in snippets(unit['text'],hit['spans']):
-                st.markdown(f'<div class="result-context">{snippet}</div>',unsafe_allow_html=True)
+                st.markdown(f'<div class="result-context" data-qa-units="{html.escape(unit["id"])}">{snippet}</div>',unsafe_allow_html=True)
             if any(t['via_comparison'] for t in hit['targets']):
                 st.caption('此结果属于比较版本，入口依据已有、待复核的版本比较关系。')
             jumps=st.container(horizontal=True)

@@ -12,7 +12,7 @@ data=load_corpus()
 at=AppTest.from_file(str(ROOT/'app.py')).run(timeout=30)
 assert not at.exception
 assert not at.error
-modes=['德中对读','页码索引','版本比较','术语分布']
+modes=['德中对读','页码索引','版本比较','术语分布','原典问答']
 if developer_mode():
     assert int(at.metric[0].value)==len(data['alignments'])
     modes += ['覆盖清单','审核与资料']

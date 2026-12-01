@@ -1,5 +1,6 @@
 """Run: python -m streamlit run app.py --server.address 127.0.0.1"""
 import json
+from html import escape
 from pathlib import Path
 
 import streamlit as st
@@ -14,7 +15,7 @@ from paris.annotations import unit_issues,annotated_html
 from paris.citations import reference
 from paris.reader_ui import render_reader,render_locator,consume_jump,source_tools
 from paris.research_ui import render_statistics
-from paris.qa_ui import render_qa
+from paris.qa_ui import render_qa, render_selection_tool
 
 is_developer=developer_mode()
 if is_developer:
@@ -54,7 +55,7 @@ def show_unit(unit,query='',case=False,word=False,prefix='read'):
     st.caption(citation(unit))
     issues=unit_issues(data,unit['id'])
     marked=annotated_html(unit['text'],find_spans(unit['text'],query,case,word),issues)
-    st.markdown(f'<div class="reading" lang="{unit["language"]}">{marked}</div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="reading" data-qa-units="{escape(unit["id"])}" lang="{unit["language"]}">{marked}</div>',unsafe_allow_html=True)
     proof_label='文字已由 AI 对照扫描页校订，待研究者复核' if unit.get('proofread_status')=='scan_checked_ai' else '文字尚待扫描页校订'
     st.caption(f'{unit["id"]} · {proof_label}')
     for issue in issues:
@@ -69,7 +70,7 @@ def show_unit(unit,query='',case=False,word=False,prefix='read'):
 
 
 consume_jump(data)
-WORKSPACE_ICONS={'德中对读':':material/menu_book:','页码索引':':material/find_in_page:','版本比较':':material/compare:','术语分布':':material/bar_chart:'}
+WORKSPACE_ICONS={'德中对读':':material/menu_book:','页码索引':':material/find_in_page:','版本比较':':material/compare:','术语分布':':material/bar_chart:','原典问答':':material/forum:'}
 if is_developer:
     WORKSPACE_ICONS.update(dev_ui.WORKSPACE_ICONS)
 if 'workspace' in st.session_state and st.session_state.workspace not in WORKSPACE_ICONS:
@@ -93,7 +94,6 @@ if mode=='德中对读':
     render_reader(data,reviews,preview)
 
 elif mode=='页码索引':
-    render_qa(data)
     render_locator(data,preview)
     if st.toggle('高级页码核验（含 PDF 页序）',key='advanced_pages'):
         st.caption('页码按已核对的原件逐页匹配。更换原件后需重新核对。')
@@ -154,11 +154,15 @@ elif mode=='版本比较':
                 st.markdown(f'### {editions[group[0]["edition_id"]]["short_title"]}')
                 for u in group:
                     st.caption(citation(u))
-                st.markdown(f'<div class="reading" lang="{group[0]["language"]}">{diff_html(changes,side)}</div>',unsafe_allow_html=True)
+                ids = escape(' '.join(u['id'] for u in group))
+                st.markdown(f'<div class="reading" data-qa-units="{ids}" lang="{group[0]["language"]}">{diff_html(changes,side)}</div>',unsafe_allow_html=True)
         st.download_button('导出差异明细',json.dumps(changes,ensure_ascii=False,indent=2),file_name=f'{cid}.json',mime='application/json')
 
 elif mode=='术语分布':
     render_statistics(data,reviews or {},show_unit)
+
+elif mode=='原典问答':
+    render_qa(data)
 
 elif is_developer and mode=='覆盖清单':
     dev_ui.render_coverage(data,reviews)
@@ -169,3 +173,5 @@ elif is_developer and mode=='审核与资料':
 with st.sidebar.container(key='edition_colophon').expander('语料与版本'):
     st.write('《1844 年经济学哲学手稿》与穆勒笔记')
     st.caption(f'MEGA² 历史考证版 · {len(data["sections"])} 个专题 · {data.get("release", __version__)}')
+
+render_selection_tool(data)

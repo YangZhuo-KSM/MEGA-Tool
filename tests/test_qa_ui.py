@@ -31,7 +31,7 @@ def research(monkeypatch, request, tmp_path):
     monkeypatch.setattr(qa_api, 'configured', lambda: True)
     monkeypatch.setattr('paris.reviews.load_reviews', lambda: {})
     app = AppTest.from_file(str(APP), default_timeout=30).run()
-    app.sidebar.radio(key='workspace').set_value('页码索引').run()
+    app.sidebar.radio(key='workspace').set_value('原典问答').run()
     assert not app.exception
     return app, mock_ask
 
@@ -44,7 +44,7 @@ def submit(app, question):
 
 def test_evidence_opens_exact_reader_group_and_survives_navigation(research):
     app, ask = research
-    assert any('原典问答' in panel.label for panel in app.expander)
+    assert app.title[0].value == '原典问答'
     submit(app, QUESTION)
     assert ask.call_count == 1
     assert any(QUOTE in block.value for block in app.markdown)
@@ -54,7 +54,7 @@ def test_evidence_opens_exact_reader_group_and_survives_navigation(research):
     assert app.sidebar.radio(key='workspace').value == '德中对读'
     assert app.session_state['reading_focus']['unit_id'] == 'alienation_zh_006'
     assert any(f'<mark>{QUOTE}</mark>' in block.value for block in app.markdown)
-    app.sidebar.radio(key='workspace').set_value('页码索引').run()
+    app.sidebar.radio(key='workspace').set_value('原典问答').run()
     assert any(QUOTE in block.value for block in app.markdown)
     assert ask.call_count == 1
 
@@ -86,6 +86,8 @@ def test_missing_key_leaves_literal_locator_available(research, monkeypatch):
     app.run()
     assert any('DEEPSEEK_API_KEY' in item.value for item in app.info)
     assert not any(button.key == 'qa_submit' for button in app.button)
+    app.sidebar.radio(key='workspace').set_value('页码索引').run()
+    assert not any('原典问答' in item.label for item in app.expander)
     app.text_area(key='locator_query').set_value(QUOTE).run()
     assert app.button(key='locate_alienation_zh_006_alienation_006')
     ask.assert_not_called()

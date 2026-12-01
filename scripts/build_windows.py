@@ -27,7 +27,7 @@ def main():
     (TARGET/'.streamlit').mkdir(exist_ok=True)
     shutil.copy2(ROOT/'.streamlit/config.toml',TARGET/'.streamlit/config.toml')
     (TARGET/'assets').mkdir(exist_ok=True)
-    for name in ('reader.css','binding.css'):
+    for name in ('reader.css','binding.css','selection.js'):
         shutil.copy2(ROOT/'assets'/name,TARGET/'assets'/name)
     shutil.copy2(ROOT/'docs/WINDOWS_EXE.md',TARGET/'使用说明.md')
     print('Built',TARGET/'Mega2.exe')

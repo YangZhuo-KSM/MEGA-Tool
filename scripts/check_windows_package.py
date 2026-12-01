@@ -22,7 +22,7 @@ from paris.desktop import healthy
 
 def check_public_app(port):
     """Run the installed app through a real Streamlit session."""
-    public_workspaces = ['德中对读', '页码索引', '版本比较', '术语分布']
+    public_workspaces = ['德中对读', '页码索引', '版本比较', '术语分布', '原典问答']
     workspaces = None
     has_reader = False
     deadline = time.monotonic() + 45
@@ -60,8 +60,8 @@ def main():
         archive.extractall(staging)
     project=staging/'Mega2'
     exe=project/'Mega2.exe'
-    for name in ('reader.css','binding.css'):
-        assert (project/'assets'/name).is_file(), f'Missing packaged stylesheet: {name}'
+    for name in ('reader.css','binding.css','selection.js'):
+        assert (project/'assets'/name).is_file(), f'Missing packaged asset: {name}'
     assert not any(project.rglob('dev_ui.py')), 'Developer UI source was packaged'
     assert not any(project.rglob('mega.local.json')), 'Local developer configuration was packaged'
     assert not (project/'data/sampling_plan.json').exists(), 'Sampling plan was packaged'

@@ -40,7 +40,7 @@ def test_public_reader_hides_developer_ui(monkeypatch, tmp_path):
     assert not at.error
     assert at.sidebar.radio(key='workspace').value == '德中对读'
     assert [option.split()[-1] for option in at.sidebar.radio(key='workspace').options] == [
-        '德中对读', '页码索引', '版本比较', '术语分布',
+        '德中对读', '页码索引', '版本比较', '术语分布', '原典问答',
     ]
     assert not at.sidebar.metric
     assert all(toggle.key != 'sampled_only' for toggle in at.toggle)

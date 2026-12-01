@@ -42,7 +42,7 @@ def build(stage):
     output.parent.mkdir(exist_ok=True)
     files=[ROOT/p for p in ('app.py','start.ps1','requirements.txt','requirements-dev.txt',
         'local_sources.example.json','README.md','README_zh.md','LICENSE','.gitignore','.streamlit/config.toml','pytest.ini','data/coverage_plan.json',
-        'desktop_launcher.py','requirements-build.txt','assets/reader.css','assets/binding.css')]
+        'desktop_launcher.py','requirements-build.txt','assets/reader.css','assets/binding.css','assets/selection.js')]
     for folder in ('paris','scripts','docs','tests'):
         files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts
                      and p.suffix in ('.py','.md','.jpg','.png','.html','.json')
