@@ -74,12 +74,16 @@ def render_reader(data, reviews, preview):
     units=index(data['units'])
     groups=index(data['alignments'])
     section_id=st.sidebar.selectbox('研究专题',list(sections),key='section_id',format_func=lambda k:'穆勒评注' if k=='mill' else sections[k]['title'])
-    with st.sidebar.expander('专题收录范围'):
+    page_controls=st.sidebar.container(key='page_controls')
+    query=st.sidebar.text_input('查找本专题词句',key='reader_query',placeholder='Arbeit / 劳动',icon=':material/search:')
+    active_filters=sum(bool(st.session_state.get(key)) for key in ('reader_case','reader_word','reader_issues_only'))
+    filter_label=f'筛选条件（{active_filters} 项启用）' if active_filters else '筛选条件'
+    with st.sidebar.expander(filter_label, key='reader_filters'):
+        case=st.checkbox('区分大小写',False,key='reader_case')
+        word=st.checkbox('完整词匹配（德文）',False,key='reader_word')
+        issues_only=st.checkbox('仅看有转录标注的阅读页',False,key='reader_issues_only')
+    with st.sidebar.expander('专题收录范围',key='section_coverage'):
         st.write(sections[section_id]['coverage'])
-    query=st.sidebar.text_input('查找本专题德文或中文',key='reader_query',placeholder='Arbeit / 劳动')
-    case=st.sidebar.checkbox('区分大小写',False,key='reader_case')
-    word=st.sidebar.checkbox('完整词匹配（德文）',False,key='reader_word')
-    issues_only=st.sidebar.checkbox('仅看有转录标注的阅读页',False,key='reader_issues_only')
     pages=reading_pages(data,section_id)
     candidates=[]
     for page in pages:
@@ -94,10 +98,10 @@ def render_reader(data, reviews, preview):
     page_index={p['id']:p for p in pages}
     if st.session_state.get('reading_page') not in ids:
         st.session_state['reading_page']=ids[0]
-    selected=st.sidebar.selectbox('阅读页',ids,key='reading_page',
+    selected=page_controls.selectbox('阅读页',ids,key='reading_page',
         format_func=lambda k:f'阅读页 {page_index[k]["number"]} · {len(page_index[k]["alignment_ids"])}组对照',
         help='阅读页是本专题的界面分页。筛选保留页内上下文和原页号。引用请使用印刷页码。')
-    continuous=st.sidebar.toggle('连续浏览本专题',key='continuous_reading',help='从所选阅读页开始。')
+    continuous=page_controls.toggle('连续浏览本专题',key='continuous_reading',help='从所选阅读页开始。')
     page=page_index[selected]
     position=ids.index(selected)
     def turn(delta):

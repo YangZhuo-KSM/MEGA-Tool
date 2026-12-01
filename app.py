@@ -73,11 +73,17 @@ if is_developer:
     WORKSPACE_ICONS.update(dev_ui.WORKSPACE_ICONS)
 if 'workspace' in st.session_state and st.session_state.workspace not in WORKSPACE_ICONS:
     st.session_state.workspace='德中对读'
-st.sidebar.markdown('**Mega2**')
-mode=st.sidebar.radio('工作区',list(WORKSPACE_ICONS),key='workspace',label_visibility='collapsed',
+st.sidebar.html(
+    '<div class="binding-title">'
+    '<span class="edition-pair" aria-hidden="true"><i></i><i></i></span>'
+    '<div><div class="binding-name" aria-label="Mega2">Mega<sup>2</sup></div>'
+    '<div class="binding-subtitle">马克思恩格斯著作</div></div></div>'
+)
+mode=st.sidebar.radio('工作区',list(WORKSPACE_ICONS),key='workspace',label_visibility='collapsed',width='stretch',
                       format_func=lambda label:f'{WORKSPACE_ICONS[label]} {label}')
 st.set_page_config(page_title=f'{mode} · Mega2',page_icon=':material/menu_book:',layout='wide')
 st.html(Path(__file__).resolve().parent/'assets'/'reader.css')
+st.html(Path(__file__).resolve().parent/'assets'/'binding.css')
 st.title(mode)
 if is_developer:
     verified=dev_ui.render_sidebar_metrics(data,reviews)
@@ -158,6 +164,6 @@ elif is_developer and mode=='覆盖清单':
 elif is_developer and mode=='审核与资料':
     dev_ui.render_review(data,reviews,show_unit,verified)
 
-with st.sidebar.expander('语料与版本'):
+with st.sidebar.container(key='edition_colophon').expander('语料与版本'):
     st.write('《1844 年经济学哲学手稿》与穆勒笔记')
     st.caption(f'MEGA² 历史考证版 · {len(data["sections"])} 个专题 · {data.get("release", __version__)}')

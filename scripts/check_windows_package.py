@@ -43,7 +43,7 @@ def check_public_app(port):
             assert not element.HasField('metric'), 'Developer metrics rendered in the portable app'
             if element.radio.label == '工作区':
                 workspaces = [option.split()[-1] for option in element.radio.options]
-            if element.markdown.body == '**德文原文**':
+            if element.markdown.body.startswith('**德文原文**'):
                 has_reader = True
             assert '-badge[' not in element.markdown.body, 'Review badge rendered in the portable reader'
     assert has_reader, 'The packaged reader did not render'
@@ -60,6 +60,8 @@ def main():
         archive.extractall(staging)
     project=staging/'Mega2'
     exe=project/'Mega2.exe'
+    for name in ('reader.css','binding.css'):
+        assert (project/'assets'/name).is_file(), f'Missing packaged stylesheet: {name}'
     assert not any(project.rglob('dev_ui.py')), 'Developer UI source was packaged'
     assert not any(project.rglob('mega.local.json')), 'Local developer configuration was packaged'
     assert not (project/'data/sampling_plan.json').exists(), 'Sampling plan was packaged'

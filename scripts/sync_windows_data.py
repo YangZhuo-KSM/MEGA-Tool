@@ -31,7 +31,8 @@ def main():
     backup.mkdir(parents=True,exist_ok=False)
     copies = [('app.py','app.py'),('docs/WINDOWS_EXE.md','使用说明.md'),
               ('local_sources.example.json','local_sources.example.json'),
-              ('.streamlit/config.toml','.streamlit/config.toml')]
+              ('.streamlit/config.toml','.streamlit/config.toml'),
+              ('assets/reader.css','assets/reader.css'),('assets/binding.css','assets/binding.css')]
     copies += [(f'data/{n}.json',f'data/{n}.json') for n in
                ('corpus','extraction','coverage_plan')]
     hashes = {}

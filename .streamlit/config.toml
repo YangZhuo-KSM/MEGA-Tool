@@ -1,11 +1,11 @@
 [theme]
 base = "light"
-primaryColor = "#23466E"
-backgroundColor = "#F4F5F2"
-secondaryBackgroundColor = "#E8EBE6"
-textColor = "#1F2A30"
-linkColor = "#23466E"
-borderColor = "#D8DCD5"
+primaryColor = "#963825"
+backgroundColor = "#F6F4EF"
+secondaryBackgroundColor = "#EDEAE3"
+textColor = "#242638"
+linkColor = "#78301E"
+borderColor = "#D5D0C5"
 showWidgetBorder = true
 baseRadius = "6px"
 buttonRadius = "6px"
@@ -13,16 +13,21 @@ font = "sans-serif"
 headingFont = "'Source Serif', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun"
 headingFontSizes = ["2rem", "1.25rem", "1.25rem", "1rem", "1rem", "0.875rem"]
 metricValueFontSize = "1.25rem"
-dataframeHeaderBackgroundColor = "#E8EBE6"
-chartCategoricalColors = ["#23466E", "#9A7426", "#3D6B4F", "#9B3D2E", "#5D7489", "#7A6A4F"]
+dataframeHeaderBackgroundColor = "#EDEAE3"
+chartCategoricalColors = ["#323551", "#A64430", "#8E6D3A", "#426A64", "#756782", "#6D695D"]
 orangeColor = "#946A12"
 greenColor = "#3D6B4F"
 redColor = "#9B3D2E"
 grayColor = "#56636B"
 
 [theme.sidebar]
-backgroundColor = "#EBEEF0"
-secondaryBackgroundColor = "#FFFFFF"
+font = "'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif"
+backgroundColor = "#E9EBEB"
+secondaryBackgroundColor = "#F6F6F1"
+textColor = "#393D48"
+primaryColor = "#50576B"
+linkColor = "#434A61"
+borderColor = "#B4B9BA"
 
 [client]
 toolbarMode = "minimal"
