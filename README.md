@@ -4,7 +4,7 @@
 
 **Mega2 is a German–Chinese reader for the Marx-Engels-Gesamtausgabe (MEGA²), the historical-critical edition of Marx and Engels.** It links passages to their translations and to the printed pages of both editions. The corpus covers Marx’s three *Economic and Philosophic Manuscripts of 1844* and his notes on James Mill. You can read straight through or ask about a sentence and follow the answer’s footnotes back to the text.
 
-## From a question to the manuscript
+## AI-native reading with the source text
 
 > Why does the thing a worker produces come to exercise power over the worker?
 
@@ -12,7 +12,9 @@ In the answer below, footnote ① points to the passage where Marx describes the
 
 ![Research Q&A with numbered quotations and a footnote that opens the parallel source passages](docs/screenshots/public-research-qa.png)
 
-Ask in Research Q&A (原典问答), or select a phrase in the reader and ask about it there. The model suggests German and Chinese search terms. Mega2 searches the local corpus and sends the selected model excerpts from up to eight alignment groups. Each claim must include a quotation that matches a retrieved excerpt verbatim. Edition and page references come from the corpus. You can ask a follow-up in the same field.
+Searching the page index for the reader’s full question in Chinese gives no literal match. In Research Q&A (原典问答), the model proposes German and Chinese terms for the ideas in the question. Mega2 searches 1,236 aligned passage groups locally and sends the model excerpts from up to eight groups. Each claim must quote a retrieved excerpt verbatim. Edition and page references come from the local records.
+
+You can also select a phrase in the reader and ask about it in place. A follow-up such as “Under what conditions does this hold?” leads back to a qualification in the same section, where Marx specifies the conditions assumed by political economy.
 
 ## Reading, locating and comparing passages
 
@@ -46,7 +48,7 @@ Ask in Research Q&A (原典问答), or select a phrase in the reader and ask abo
 
 In my undergraduate research on the young Marx’s dialectics and his relationship to Hegel, I often started with a phrase in Chinese, returned to the German to check a word, then looked up both printed pages for a citation. That sequence shaped the tool. I chose the sources, defined how passages should be paired and designed the workflow from reading to verification. I kept each group of corresponding passages together when the reader turns a page, and tied each citation to the printed page of its edition.
 
-I also designed the interface. I took the cloth spines of a bound MEGA² set as a reference, concentrating their indigo, russet and gold in the small two-volume mark at the top of the sidebar. A pale blue-grey background, Chinese Song-style serif lettering and a small bookmark give the navigation the appearance of a table of contents. The entries are large enough to select comfortably, while most of the screen is left to the two passages being read.
+I also designed the interface. The indigo, russet and gold of a bound MEGA² set appear in the small two-volume mark at the top of the sidebar. Song-style Chinese lettering and a bookmark on a pale blue-grey ground make the sidebar read like a table of contents, leaving room for the two texts. On the Q&A page, I moved edition and page references to footnotes at the end of the answer. A circled number after each quotation lets the reader follow the explanation and open the source at the point where a claim needs checking.
 
 I checked the first 24 German–Chinese alignments by hand. As the corpus grew, I introduced stratified sampling and targeted review of doubtful passages. Codex assisted with data preparation, Python and Streamlit implementation, debugging and automated testing.
 
