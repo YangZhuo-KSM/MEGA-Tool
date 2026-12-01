@@ -1,14 +1,22 @@
 # Mega2
 
-**面向《马克思恩格斯全集》历史考证版（MEGA²）的德中双语研究工具。**
+[English README](README.md) · [AI 问答源码](https://github.com/YangZhuo-KSM/MEGA-Tool/tree/codex/research-qa) · [本地运行](#本地运行) · [研究设计与我的贡献](#研究设计与我的贡献)
 
-连续对读德文与中文译本、比较不同版本，并从一段文字定位原书印刷页、生成对应版本的引文。配置相应的本地 PDF 后，可打开底本扫描页核对。
+**面向《马克思恩格斯全集》历史考证版（MEGA²）的德中双语研究工具。** 现已收录《1844年经济学哲学手稿》的三个手稿和马克思的詹姆斯·穆勒笔记，支持德中对读、版本比较和基于原典的 AI 问答。
 
-[当前公开版本](#当前公开版本)收录《1844年经济学哲学手稿》的三个手稿和马克思的詹姆斯·穆勒笔记。
+> **为什么工人创造出来的东西反过来支配他？**
 
-[English README](README.md) · [后续收录计划](#后续收录计划)
+研究者可以直接用自己的话提问。Mega2 在本地 **1,236 组德中对应段落**中查找线索，让模型依据找到的原文作答。点回答中的圈号脚注，就能看到引文所属版本和印刷页码。展开德中原文，可以自己判断这段话能否支持 AI 的解读。
 
-![德中连续对读界面](docs/screenshots/reader-desktop.jpg)
+![原典问答根据手稿段落作答，引句带有可定位到版本和印刷页的圈号脚注](docs/screenshots/ai-research-qa.png)
+
+这次问答找到的一句原文是“工人生产的对象越多，他能够占有的对象就越少”。展开这一处脚注，可以对读 MEGA² I/2 第 365 页和《马克思恩格斯全集》第 3 卷第 268 页的对应段落。
+
+### AI-Native 原典问答
+
+1. **从疑问或选文开始。** 在「原典问答」里提问，也可以在德中对读时选中一句原文，就地问它是什么意思。读完回答，还可以追问“这句话在什么条件下成立？”
+2. **用原典里的词找段落。** 模型先将问题拆成德中检索词，程序在本机检索对应组，再将最相关的至多八组候选原文节选交给所选模型。
+3. **从解释回到证据。** 每条解读都要附上能与候选原文逐字核对的引句。版本和页码取自本地记录。候选段落不足以回答时，界面会说明。
 
 ## 为什么做这个工具
 
@@ -26,6 +34,10 @@ Mega2 就是从这个实际研究工作流出发设计的。
 
 按阅读页连续查看德文与中文对应文本。即使对应关系是 1:N 或 N:1，一个完整对应组也不会被阅读分页拆开。
 
+![Mega2 界面预览中的德中连续对读](docs/screenshots/mega2-reader-preview.png)
+
+*Mega2 界面预览。*
+
 ### 词句检索与原典定位
 
 输入德文或中文词、短语或文段，查看带前后文的候选结果，定位原书印刷页，并直接跳回对应的阅读位置。
@@ -34,7 +46,7 @@ Mega2 就是从这个实际研究工作流出发设计的。
 
 按照具体版本生成可复制的论文引用；本地配置对应 PDF 后，可以进一步打开来源页进行核对。
 
-![词句定位与页码工作流](docs/screenshots/locator-v021.jpg)
+![Mega2 界面预览中的词句定位与印刷页码](docs/screenshots/mega2-locator-preview.png)
 
 公开版提供版本比较和术语分布。使用仓库源码时，可设置环境变量 `MEGA_TOOL_DEVELOPER=1`，或在根目录创建内容为 `{"developer": true}` 的 `mega.local.json`，启用覆盖清单和研究数据审核。
 
@@ -84,24 +96,14 @@ Mega2 就是从这个实际研究工作流出发设计的。
 
 核心模块分别负责语料读取、阅读页生成、检索、页码定位、引用生成、版本比较、统计和审核。自动化测试覆盖数据完整性以及主要的阅读、检索与页码工作流。
 
-对读、词句定位和引用均可离线使用。源码版另提供可选的研究问答。
-
-### 用自己的话问原典
-
-在启动程序的环境中设置 `DEEPSEEK_API_KEY`，运行 `start.ps1`，打开侧栏的「原典问答」。例如可以问“为什么工人创造出来的东西反过来支配他？”，读完初步解释再追问。也可以在德中对读时选中原文，在选区旁直接提问。回答附有原文和印刷页码，支持跳回对读。
-
-直接输入追问或新问题即可。DeepSeek 在生成中德检索词时一并判断本题是否承接上文。有上一轮时，这一步会附上轮问答摘要。本机检索主读对应组后，程序把问题和少量候选原文交给模型作答，仅在追问时沿用上一轮的摘要与相关段落。引文逐字匹配本地文本，版本和页码由本地记录提供。原页 PDF 和个人审核记录留在本地。默认模型为 `deepseek-flash`，可通过环境变量 `MEGA_QA_MODEL` 选择支持 JSON 输出的 DeepSeek 聊天模型。API 用量由配置密钥的账户承担。
-
 ## 本地运行
 
-**[下载 Windows 便携版](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/download/v0.4.0-alpha48/MEGA_Tool-Windows-alpha48.zip)**：解压 ZIP 后双击 `MEGA_Tool_Windows.exe`，无需安装 Python。保留整个解压文件夹，阅读期间保持启动器窗口打开；详见[Windows启动版](docs/WINDOWS_EXE.md)。
+**体验 AI 原典问答，请运行 `codex/research-qa` 分支的源码。** 使用 Python 3.11 或更新版本，项目已在 Windows / Python 3.14 上验证。
 
-使用 Python 3.11 或更新版本；项目已在 Windows / Python 3.14 上验证。
-
-可按下方命令克隆仓库，也可在 GitHub 点击 **Code → Download ZIP** 后解压。使用 ZIP 时，先进入实际解压目录，再从创建虚拟环境的命令开始。
+可按下方命令克隆分支，也可[直接下载 AI 问答源码 ZIP](https://github.com/YangZhuo-KSM/MEGA-Tool/archive/refs/heads/codex/research-qa.zip)。使用 ZIP 时，先进入解压目录，再从创建虚拟环境的命令开始。
 
 ```powershell
-git clone https://github.com/YangZhuo-KSM/MEGA-Tool.git
+git clone --branch codex/research-qa https://github.com/YangZhuo-KSM/MEGA-Tool.git
 cd MEGA-Tool
 
 python -m venv .venv
@@ -112,6 +114,14 @@ python -m venv .venv
 随后打开 [http://127.0.0.1:8501](http://127.0.0.1:8501)。首次安装后可执行 `start.ps1`，或重复最后一条命令启动；在终端按 **Ctrl+C** 停止服务。依赖安装后可离线阅读。
 
 macOS / Linux 可使用 `python3 -m venv .venv` 创建环境，并将 Windows 的 Python 路径替换为 `.venv/bin/python`。
+
+**Windows 便携阅读器**发布于 AI 原典问答接入之前。下载 alpha48 的 ZIP 并解压，双击 `MEGA_Tool_Windows.exe` 即可离线对读，无需安装 Python。请保留整个解压文件夹，阅读期间保持启动器窗口打开。[下载 Windows alpha48](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/download/v0.4.0-alpha48/MEGA_Tool-Windows-alpha48.zip)
+
+### 连接模型
+
+打开侧栏的**原典问答 → 连接模型**，选择 DeepSeek、OpenAI、Google Gemini 或自定义 OpenAI 兼容服务，填入自己的 API Key。从服务商返回的模型列表中选一个支持 JSON 输出的模型，点击**使用此模型**。本地使用 DeepSeek 时，也可以设置 `DEEPSEEK_API_KEY`，通过 `MEGA_QA_MODEL` 指定模型。
+
+对读、词句定位和引用均可离线使用。提问时，所选服务商会收到问题、选中的文本或候选原文节选；有上轮问答时，程序会附上简短摘要来判断是否承接上文。原页 PDF 和个人审核记录留在本地，API 用量由配置密钥的账户承担。本机运行时可选「在本机记住」，将连接保存到操作系统凭据库。
 
 ## 使用本地 PDF
 
