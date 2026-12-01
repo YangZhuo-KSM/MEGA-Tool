@@ -1,6 +1,6 @@
 # Mega2
 
-[English](README.md) · [运行当前源码](#本地运行) · [Windows 便携版](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/tag/v0.4.0-alpha48)
+[English](README.md) · [运行当前源码](#本地运行) · [Windows 便携版](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/tag/v0.4.0-alpha49)
 
 **Mega2 是一个面向《马克思恩格斯全集》历史考证版（MEGA²）的德中对读工具。** 它把手稿段落、中文译文和各自版本的印刷页连在一起。目前可以连续阅读《1844年经济学哲学手稿》的三个手稿和马克思的詹姆斯·穆勒笔记，也可以就一句话提问，沿着回答的脚注回到原文。
 
@@ -67,7 +67,7 @@
 
 ## 本地运行
 
-**要使用截图中的目录式界面和原典问答，请运行当前源码分支。** 以下为 Windows PowerShell 命令，需 Python 3.11 或更新版本。也可以下载源码 ZIP，解压后在项目目录从创建虚拟环境的一步开始。[浏览源码](https://github.com/YangZhuo-KSM/MEGA-Tool/tree/codex/research-qa) · [下载源码 ZIP](https://github.com/YangZhuo-KSM/MEGA-Tool/archive/refs/heads/codex/research-qa.zip)
+以下为 Windows PowerShell 命令，需 Python 3.11 或更新版本。也可以下载源码 ZIP，解压后在项目目录从创建虚拟环境的一步开始。[浏览源码](https://github.com/YangZhuo-KSM/MEGA-Tool/tree/codex/research-qa) · [下载源码 ZIP](https://github.com/YangZhuo-KSM/MEGA-Tool/archive/refs/heads/codex/research-qa.zip)
 
 ```powershell
 git clone --branch codex/research-qa https://github.com/YangZhuo-KSM/MEGA-Tool.git
@@ -79,7 +79,7 @@ python -m venv .venv
 
 在浏览器打开 [127.0.0.1:8501](http://127.0.0.1:8501)，在终端按 Ctrl+C 可停止服务。macOS 和 Linux 使用 `python3 -m venv .venv` 创建环境，后两行中的 Python 路径改为 `.venv/bin/python`。
 
-**Windows 便携版。** 已发布的 alpha48 收录同一套正文，界面早于目录版和原典问答。解压后双击 `MEGA_Tool_Windows.exe` 即可阅读，无需安装 Python。请保留完整解压目录和启动器窗口。[下载 Windows alpha48](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/download/v0.4.0-alpha48/MEGA_Tool-Windows-alpha48.zip)
+**Windows 便携版。** Alpha49 已包含目录式阅读界面和原典问答。解压后双击 `Mega2.exe` 即可阅读，无需安装 Python。请保留完整解压目录和启动器窗口。[下载 Windows alpha49](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/download/v0.4.0-alpha49/MEGA_Tool-Windows-alpha49.zip) · [回退到 alpha48](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/tag/v0.4.0-alpha48)
 
 **连接问答模型。** 打开「原典问答」，选择「连接模型」，填写自己的 API Key，选择支持 JSON 输出的模型。支持 DeepSeek、OpenAI、Google Gemini 和自定义 OpenAI 兼容服务。提问时，所选服务商会收到问题与相关原文节选，也可能收到选文和上轮问答摘要。对读、检索、比较和统计可离线使用。
 
