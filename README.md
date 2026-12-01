@@ -1,6 +1,6 @@
 # Mega2
 
-[中文说明](README_zh.md) · [Run the current source](#run-locally) · [Windows download](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/tag/v0.4.0-alpha48)
+[中文说明](README_zh.md) · [Run the current source](#run-locally) · [Windows download](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/tag/v0.4.0-alpha49)
 
 **Mega2 is a German–Chinese reader for the Marx-Engels-Gesamtausgabe (MEGA²), the historical-critical edition of Marx and Engels.** It links passages to their translations and to the printed pages of both editions. The corpus covers Marx’s three *Economic and Philosophic Manuscripts of 1844* and his notes on James Mill. You can read straight through or ask about a sentence and follow the answer’s footnotes back to the text.
 
@@ -67,7 +67,7 @@ I plan to cover one MEGA² division volume by volume. My longer-term aim is to e
 
 ## Run locally
 
-**For the interface shown here, including Research Q&A, run the current source branch.** The commands below use Windows PowerShell and Python 3.11 or newer. If you download the source ZIP, extract it and start with the virtual-environment command inside the project directory. [Browse the source](https://github.com/YangZhuo-KSM/MEGA-Tool/tree/codex/research-qa) · [Download the source ZIP](https://github.com/YangZhuo-KSM/MEGA-Tool/archive/refs/heads/codex/research-qa.zip)
+The commands below use Windows PowerShell and Python 3.11 or newer. If you download the source ZIP, extract it and start with the virtual-environment command inside the project directory. [Browse the source](https://github.com/YangZhuo-KSM/MEGA-Tool/tree/codex/research-qa) · [Download the source ZIP](https://github.com/YangZhuo-KSM/MEGA-Tool/archive/refs/heads/codex/research-qa.zip)
 
 ```powershell
 git clone --branch codex/research-qa https://github.com/YangZhuo-KSM/MEGA-Tool.git
@@ -79,7 +79,7 @@ python -m venv .venv
 
 Open [127.0.0.1:8501](http://127.0.0.1:8501) in your browser. Press Ctrl+C in the terminal to stop the server. On macOS or Linux, create the environment with `python3 -m venv .venv` and use `.venv/bin/python` in the last two commands.
 
-**Windows portable edition.** The alpha48 download contains the same corpus and predates the redesigned interface and Research Q&A. Extract the ZIP, keep the folder intact and double-click `MEGA_Tool_Windows.exe`. Leave the launcher window open while reading. No Python installation is required. [Download Windows alpha48](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/download/v0.4.0-alpha48/MEGA_Tool-Windows-alpha48.zip)
+**Windows portable edition.** Alpha49 includes the redesigned reader and Research Q&A. Extract the ZIP, keep the folder intact and double-click `Mega2.exe`. Leave the launcher window open while reading. No Python installation is required. [Download Windows alpha49](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/download/v0.4.0-alpha49/MEGA_Tool-Windows-alpha49.zip) · [Previous release alpha48](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/tag/v0.4.0-alpha48)
 
 **Connecting a model.** Open Research Q&A (原典问答), choose Connect model (连接模型), enter your API key and select a model that supports JSON output. Providers include DeepSeek, OpenAI, Google Gemini and custom OpenAI-compatible services. The selected provider receives your question and relevant excerpts. A selection or a short summary of the previous exchange may also be included. Reading, search, comparison and term counts work offline.
 
