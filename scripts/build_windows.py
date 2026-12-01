@@ -14,6 +14,7 @@ def main():
         '--name','Mega2','--distpath',str(ROOT/'dist'),'--workpath',str(ROOT/'build/windows'),
         '--specpath',str(ROOT/'build'),'--paths',str(ROOT),'--collect-all','streamlit',
         '--collect-all','altair','--collect-all','pypdfium2','--collect-submodules','paris',
+        '--collect-submodules','win32ctypes.core',
         '--exclude-module','paris.dev_ui',
         '--copy-metadata','streamlit','--copy-metadata','pypdfium2',
         '--hidden-import','tkinter','--hidden-import','tkinter.messagebox',

@@ -1,11 +1,13 @@
 """Research Q&A workspace and the reading selection dialog."""
 from html import escape
+from functools import partial
 
 import streamlit as st
 
 from . import qa, qa_api
 from .citations import reference
 from .corpus import ROOT, index
+from .qa_settings import active_connection, connection_fields, show_connection
 from .reader_ui import request_jump
 from .reading import reading_targets
 
@@ -46,10 +48,18 @@ def render_result(data, result, key_prefix='qa'):
 
 def render_qa(data):
     last_result = st.session_state.get('qa_last_result')
+    connection = active_connection()
     with st.container(key='qa_panel'):
+        with st.container(horizontal=True, vertical_alignment='center'):
+            if st.button('连接模型', icon=':material/tune:', key='qa_connect'):
+                show_connection()
+            if connection:
+                st.text(connection.model)
+        if notice := st.session_state.pop('qa_connection_notice', None):
+            st.success(notice)
         if last_result is not None:
             render_result(data, last_result)
-        if qa_api.configured():
+        if connection is not None:
             if st.session_state.pop('qa_clear_draft', False):
                 st.session_state['qa_draft'] = ''
             with st.form('qa_form', border=False):
@@ -62,7 +72,8 @@ def render_qa(data):
                 if question.strip():
                     try:
                         with st.spinner('正在检索语料并核对引文…'):
-                            answer = qa.ask(data, question.strip(), qa_api.complete, previous=last_result)
+                            answer = qa.ask(data, question.strip(), partial(qa_api.complete, connection=connection),
+                                            previous=last_result)
                     except (ValueError, RuntimeError, OSError) as error:
                         st.error(f'本次提问未完成。{error}')
                     else:
@@ -72,7 +83,7 @@ def render_qa(data):
                 else:
                     st.warning('请先输入研究问题。')
         else:
-            st.info('设置环境变量 DEEPSEEK_API_KEY 并重启即可提问。')
+            st.caption('连接模型后即可提问。')
 
 
 SELECTION_FORM = '''<form popover="auto" class="qa-selection" aria-label="划词问答">
@@ -89,13 +100,17 @@ def _continue_in_workspace():
 @st.dialog('划词问答')
 def _show_selection_answer(data, turn):
     st.text(turn['selection']['text'])
-    if not qa_api.configured():
-        st.info('设置环境变量 DEEPSEEK_API_KEY 并重启即可提问。')
-        return
+    connection = active_connection()
+    if connection is None:
+        st.markdown('**连接模型**')
+        if not connection_fields('selection_connection'):
+            return
+        connection = active_connection()
     if 'answer' not in turn and 'error' not in turn:
         try:
             with st.spinner('正在核对原文…'):
-                turn['answer'] = qa.ask(data, turn['question'], qa_api.complete, selection=turn['selection'])
+                turn['answer'] = qa.ask(data, turn['question'], partial(qa_api.complete, connection=connection),
+                                        selection=turn['selection'])
         except (ValueError, RuntimeError, OSError) as exc:
             turn['error'] = str(exc)
     if 'error' in turn:

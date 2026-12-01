@@ -28,7 +28,9 @@ def research(monkeypatch, request, tmp_path):
     monkeypatch.setattr('paris.edition.ROOT', tmp_path)
     monkeypatch.setattr(qa, 'ask', mock_ask)
     monkeypatch.setattr(qa_api, 'complete', Mock(side_effect=AssertionError('测试不应访问网络')))
-    monkeypatch.setattr(qa_api, 'configured', lambda: True)
+    monkeypatch.setattr('paris.qa_settings._local_app', lambda: True)
+    monkeypatch.setattr('paris.qa_vault.load', lambda: None)
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'test-only')
     monkeypatch.setattr('paris.reviews.load_reviews', lambda: {})
     app = AppTest.from_file(str(APP), default_timeout=30).run()
     app.sidebar.radio(key='workspace').set_value('原典问答').run()
@@ -82,9 +84,11 @@ def test_followup_failure_keeps_prior_answer_and_new_question_can_abstain(resear
 
 def test_missing_key_leaves_literal_locator_available(research, monkeypatch):
     app, ask = research
-    monkeypatch.setattr('paris.qa_api.configured', lambda: False)
+    monkeypatch.delenv('DEEPSEEK_API_KEY')
+    del app.session_state['qa_connection']
     app.run()
-    assert any('DEEPSEEK_API_KEY' in item.value for item in app.info)
+    assert app.button(key='qa_connect')
+    assert any('连接模型' in item.value for item in app.caption)
     assert not any(button.key == 'qa_submit' for button in app.button)
     app.sidebar.radio(key='workspace').set_value('页码索引').run()
     assert not any('原典问答' in item.label for item in app.expander)
