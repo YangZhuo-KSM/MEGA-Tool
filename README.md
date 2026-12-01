@@ -1,32 +1,42 @@
-# MEGA Tool
+# Mega2
 
-**A German–Chinese research tool for MEGA², the historical-critical edition of the works of Karl Marx and Friedrich Engels.**
+[中文说明](README_zh.md) · [AI reader source](https://github.com/YangZhuo-KSM/MEGA-Tool/tree/codex/research-qa) · [Run locally](#run-locally) · [Research design](#research-design-and-my-role)
 
-Read German texts alongside their Chinese translations, compare editions, and go from a passage to its printed page and edition-specific citation. Open the source scan for verification when the corresponding local PDF is available.
+**A German–Chinese research reader for MEGA², the historical-critical edition of the works of Karl Marx and Friedrich Engels.** Read the three manuscripts that make up Marx’s *Economic and Philosophic Manuscripts of 1844* alongside his notes on James Mill. Compare editions, ask a question, and follow the answer back to the text.
 
-The [current release](#current-release) covers the three manuscripts that make up Marx’s *Economic and Philosophic Manuscripts of 1844*, along with his notes on James Mill.
+> **Why does the thing a worker produces come to exercise power over the worker?**
 
-[中文说明](README_zh.md) · [Roadmap](#roadmap)
+Ask in your own words. Mega2 searches **1,236 aligned German–Chinese passage groups** and asks the model to explain the passages it finds. Click a numbered footnote in the answer to see the edition and printed page. Expand it to read Marx’s German alongside the Chinese translation and judge the interpretation for yourself.
 
-![Parallel German–Chinese reading in the Mega2 interface preview](docs/screenshots/mega2-reader-preview.png)
+![Research Q&A showing an answer grounded in Marx’s text, with numbered references to the printed sources](docs/screenshots/ai-research-qa.png)
 
-*Mega2 interface preview.*
+In this exchange, the reader finds the passage where Marx describes how the worker produces more objects yet possesses fewer. The paired passage is on p. 365 of MEGA² I/2 and p. 268 of volume 3 of the Chinese collected works.
+
+### How the AI-native reader works
+
+1. **Start with a question or a phrase.** Open Research Q&A (原典问答), or select words in the bilingual reader and ask about them in place. Follow up in the same field, for example by asking under what conditions Marx’s claim holds.
+2. **Find the language of the text.** The model proposes German and Chinese search terms. Mega2 ranks matches in the local corpus and sends excerpts from up to eight alignment groups to the selected model.
+3. **Read the evidence.** Each point in an answer must include a verbatim quotation that the app can match to a retrieved passage. Footnotes use the local edition and page records. If the passages offer insufficient evidence, the reader reports that.
 
 ## Why I built this
 
-MEGA Tool grew out of my undergraduate research on the development of the young Marx’s dialectical thought and the Hegel–Marx relationship.
+Mega2 grew out of my undergraduate research on the development of the young Marx’s dialectical thought and the Hegel–Marx relationship.
 
 While working on the *Paris Manuscripts*, I found myself repeatedly moving between MEGA², Chinese editions, different textual arrangements, printed page numbers, PDF pages, and secondary literature. This became more important as I began reading the three 1844 manuscripts together with Marx’s notes on James Mill.
 
 Ordinary PDF search can find a word or phrase, but it does not preserve the research relation between a passage, its translation, its place in another edition, its printed page, the source scan, and the citation I eventually need in a paper.
 
-MEGA Tool is my attempt to turn that research process into a reusable workflow.
+Mega2 is my attempt to turn that research process into a reusable workflow.
 
 ## Core research workflows
 
 ### Parallel reading
 
 Read aligned German and Chinese passages continuously in a bilingual reading view. Correspondence groups remain intact even when one passage maps to several passages on the other side.
+
+![Parallel German–Chinese reading in the Mega2 interface preview](docs/screenshots/mega2-reader-preview.png)
+
+*Mega2 interface preview.*
 
 ### Search and source locating
 
@@ -38,7 +48,7 @@ Generate source-specific academic citations and, when the corresponding local PD
 
 ![Passage locating and page references in the Mega2 interface preview](docs/screenshots/mega2-locator-preview.png)
 
-The project also includes cross-version comparison, term-distribution analysis, coverage tracking, and a review interface for research data.
+The public edition includes cross-version comparison and term-distribution analysis. In a repository checkout, set `MEGA_TOOL_DEVELOPER=1` or create a local `mega.local.json` containing `{"developer": true}` to enable coverage tracking and the review interface.
 
 ## Research design and my role
 
@@ -86,18 +96,14 @@ The application is built with **Python** and **Streamlit**. Research data are st
 
 Core modules separate corpus loading, reading-page generation, search, page locating, citation generation, comparison, statistics, and review logic. Automated tests cover data integrity and the main reading/search/page workflows.
 
-The application does not require an online AI API at runtime.
-
 ## Run locally
 
-**[Download the Windows portable edition](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/download/v0.4.0-alpha48/MEGA_Tool-Windows-alpha48.zip)** — extract the ZIP and double-click `MEGA_Tool_Windows.exe`. No Python installation is required. Keep the extracted folder intact and the launcher window open while reading. See [Windows instructions](docs/WINDOWS_EXE.md).
+**For the AI reader**, run the source from the `codex/research-qa` branch with Python 3.11 or newer. The application has been tested on Windows with Python 3.14.
 
-Use Python 3.11 or newer. The application has been tested on Windows with Python 3.14.
-
-Clone the repository below, or choose **Code → Download ZIP** on GitHub and extract it. If using ZIP, start with `cd` into the extracted folder and skip the clone command.
+Clone the branch below or [download the AI reader source ZIP](https://github.com/YangZhuo-KSM/MEGA-Tool/archive/refs/heads/codex/research-qa.zip). If using the ZIP, enter the extracted folder and start at the virtual environment command.
 
 ```powershell
-git clone https://github.com/YangZhuo-KSM/MEGA-Tool.git
+git clone --branch codex/research-qa https://github.com/YangZhuo-KSM/MEGA-Tool.git
 cd MEGA-Tool
 
 python -m venv .venv
@@ -108,6 +114,14 @@ python -m venv .venv
 Then open [http://127.0.0.1:8501](http://127.0.0.1:8501). After the first installation, launch with `start.ps1` or repeat the final command. Press **Ctrl+C** in the terminal to stop the server. Once dependencies are installed, reading works offline.
 
 On macOS or Linux, create the environment with `python3 -m venv .venv` and use `.venv/bin/python` instead of the Windows interpreter path.
+
+**For the earlier Windows portable reader**, extract the alpha48 ZIP and double-click `MEGA_Tool_Windows.exe`. Keep the extracted folder intact and the launcher window open while reading. This release predates Research Q&A. [Download Windows alpha48](https://github.com/YangZhuo-KSM/MEGA-Tool/releases/download/v0.4.0-alpha48/MEGA_Tool-Windows-alpha48.zip)
+
+### Connect a model
+
+Open **原典问答 → 连接模型** (Research Q&A → Connect a model). Choose DeepSeek, OpenAI, Google Gemini or a custom OpenAI-compatible endpoint and enter your API key. Select a model that supports JSON output from the provider’s list, then click **使用此模型**. The interface and explanations are in Chinese. Local DeepSeek users can also set `DEEPSEEK_API_KEY` and optionally `MEGA_QA_MODEL`.
+
+Reading, literal search and citations work offline. For Q&A, the provider receives the question, selected text or candidate excerpts, and a short summary of the preceding turn when available to resolve follow-ups. Local PDFs and personal review records stay on the machine. API usage is billed to the configured account. On a local installation, **在本机记住** optionally saves the connection in the operating system’s credential store.
 
 ## Using local source PDFs
 
