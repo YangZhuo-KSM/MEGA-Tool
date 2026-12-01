@@ -15,10 +15,9 @@ from .search import find_spans
 
 def source_tools(data, unit, preview, key):
     ref=reference(data,unit)
-    st.caption(ref['short'])
     if ref['markdown']:
         st.markdown(ref['markdown'])
-        st.iframe(copy_button_html(ref['plain']),height='content')
+        st.iframe(copy_button_html(ref['plain']),height=44)
     for note in ref['notes']:
         st.caption(note)
     e=ref['edition']
@@ -75,7 +74,9 @@ def render_reader(data, reviews, preview):
     units=index(data['units'])
     groups=index(data['alignments'])
     section_id=st.sidebar.selectbox('研究专题',list(sections),key='section_id',format_func=lambda k:'穆勒评注' if k=='mill' else sections[k]['title'])
-    query=st.sidebar.text_input('查找本专题德文或中文',key='reader_query',placeholder='Arbeit / 劳动 / 一段原文')
+    with st.sidebar.expander('专题收录范围'):
+        st.write(sections[section_id]['coverage'])
+    query=st.sidebar.text_input('查找本专题德文或中文',key='reader_query',placeholder='Arbeit / 劳动')
     case=st.sidebar.checkbox('区分大小写',False,key='reader_case')
     word=st.sidebar.checkbox('完整词匹配（德文）',False,key='reader_word')
     issues_only=st.sidebar.checkbox('仅看有转录标注的阅读页',False,key='reader_issues_only')
@@ -93,22 +94,22 @@ def render_reader(data, reviews, preview):
     page_index={p['id']:p for p in pages}
     if st.session_state.get('reading_page') not in ids:
         st.session_state['reading_page']=ids[0]
-    selected=st.sidebar.selectbox('阅读页（本专题）',ids,key='reading_page',format_func=lambda k:f'阅读页 {page_index[k]["number"]} · {len(page_index[k]["alignment_ids"])}组对照')
-    continuous=st.sidebar.toggle('连续浏览本专题',key='continuous_reading')
-    st.sidebar.caption('阅读页为界面分页；筛选保留页内前后文，页号不随检索改变。连续浏览从所选页开始。')
+    selected=st.sidebar.selectbox('阅读页',ids,key='reading_page',
+        format_func=lambda k:f'阅读页 {page_index[k]["number"]} · {len(page_index[k]["alignment_ids"])}组对照',
+        help='阅读页是本专题的界面分页。筛选保留页内上下文和原页号。引用请使用印刷页码。')
+    continuous=st.sidebar.toggle('连续浏览本专题',key='continuous_reading',help='从所选阅读页开始。')
     page=page_index[selected]
     position=ids.index(selected)
     def turn(delta):
         st.session_state['reading_page']=ids[position+delta]
         st.session_state.pop('reading_focus',None)
-    nav=st.container(horizontal=True,vertical_alignment='center',gap='medium')
-    nav.button('上一阅读页',key='reading_prev',shortcut='Left',disabled=position==0,on_click=turn,args=(-1,))
+    nav=st.container(horizontal=True,vertical_alignment='center',gap='small')
+    nav.button('上一页',key='reading_prev',shortcut='Left',disabled=position==0,on_click=turn,args=(-1,))
+    nav.button('下一页',key='reading_next',shortcut='Right',disabled=position==len(ids)-1,on_click=turn,args=(1,))
     nav.caption(f'{sections[section_id]["title"]} · 阅读页 {page["number"]} / {len(pages)}')
-    nav.button('下一阅读页',key='reading_next',shortcut='Right',disabled=position==len(ids)-1,on_click=turn,args=(1,))
-    st.caption(sections[section_id]['coverage'])
     focus=st.session_state.get('reading_focus',{})
     if focus.get('alignment_id') in page['alignment_ids']:
-        st.info('已定位：'+groups[focus['alignment_id']]['label']+'。目标组以绿色边线标出。')
+        st.info('已定位：'+groups[focus['alignment_id']]['label'])
         if focus.get('via'):
             st.caption('通过已有版本比较关系跳到主读位置；该版本比较关系仍待研究者复核。下面保留本次命中的版本文本。')
             with st.expander('检索命中的比较版本',expanded=True):
@@ -116,11 +117,13 @@ def render_reader(data, reviews, preview):
                 reading_unit(data,u,focus.get('query',''),focus.get('case',False),focus.get('word',False),preview,'bridge_'+u['id'],True)
     shown=candidates[position:] if continuous else [page]
     for current in shown:
-        st.subheader(f'阅读页 {current["number"]}')
-        for col,language,title in zip(st.columns(2,gap='large'),['de','zh'],['德文原文','中文译文']):
+        if continuous:
+            st.subheader(f'阅读页 {current["number"]}')
+        source_row=st.container(key=f'page_sources_{current["id"]}')
+        for col,language,title in zip(source_row.columns(2,gap='large'),['de','zh'],['德文原文','中文译文']):
             with col:
-                st.markdown(f'**{title}**')
-                st.caption('；'.join(reading_page_sources(data,page_units(data,current,language))) or '来源页待定位')
+                sources='；'.join(reading_page_sources(data,page_units(data,current,language))) or '来源页待定位'
+                st.markdown(f'**{title}**　:small[{sources}]')
         for aid in current['alignment_ids']:
             group=groups[aid]
             focused=focus.get('alignment_id')==aid
@@ -139,7 +142,7 @@ def render_reader(data, reviews, preview):
                         reading_unit(data,unit,q,c,w and unit['language']=='de',preview,
                                      f'read_{aid}_{unit["id"]}',focused)
             if len(de)>1 or len(zh)>1:
-                st.caption(f'本组对应 {len(de)} 个德文单元 / {len(zh)} 个中文单元，完整展示同组上下文。')
+                st.caption(f'本组对应 {len(de)} 个德文单元 / {len(zh)} 个中文单元。')
             with st.expander('本组记录 · '+aid,icon=':material/data_object:'):
                 export=dict(alignment=group,de=de,zh=zh,
                     editorial_issues=[i for u in de+zh for i in unit_issues(data,u['id'])])
@@ -148,24 +151,22 @@ def render_reader(data, reviews, preview):
                 st.download_button('导出本组文本与来源',json.dumps(export,ensure_ascii=False,indent=2),
                     file_name=f'{aid}.json',mime='application/json',key='export_'+aid)
     if not continuous:
-        bottom=st.container(horizontal=True,vertical_alignment='center',gap='medium')
-        bottom.button('上一阅读页',key='reading_prev_bottom',icon=':material/chevron_left:',disabled=position==0,on_click=turn,args=(-1,))
-        bottom.caption(f'阅读页 {page["number"]} / {len(pages)} · 本专题')
-        bottom.button('下一阅读页',key='reading_next_bottom',icon=':material/chevron_right:',icon_position='right',disabled=position==len(ids)-1,on_click=turn,args=(1,))
+        bottom=st.container(horizontal=True,vertical_alignment='center',gap='small')
+        bottom.button('上一页',key='reading_prev_bottom',disabled=position==0,on_click=turn,args=(-1,))
+        bottom.button('下一页',key='reading_next_bottom',disabled=position==len(ids)-1,on_click=turn,args=(1,))
+        bottom.caption(f'阅读页 {page["number"]} / {len(pages)}')
 
 
 def render_locator(data, preview):
-    st.subheader('用词句找到原书位置')
-    st.caption('检索当前已收录的德文与中文，包括比较版本。引用与定位精度为文本单元；跨页单元列出所有涉及页码。')
-    query=st.text_area('输入德文或中文词、短语或文段',key='locator_query',height=90)
+    query=st.text_area('检索德文或中文词句',key='locator_query',height=90,
+        help='包括比较版本。结果按文本单元定位，跨页单元列出涉及的全部印刷页。')
     from .citations import BIBLIOGRAPHY
     filters=st.container(horizontal=True,vertical_alignment='bottom')
     sid=filters.selectbox('限定来源',['all']+[s['id'] for s in data['sources']],key='locator_source',
                     format_func=lambda k:'全部来源' if k=='all' else BIBLIOGRAPHY[k]['short_title'])
-    case=filters.checkbox('检索区分大小写',key='locator_case')
+    case=filters.checkbox('区分大小写',key='locator_case')
     word=filters.checkbox('仅完整德文词',key='locator_word')
     if not query.strip():
-        st.info('输入记得的词句，即可查询版本、印刷页和引用。')
         return
     # Whole-word boundaries are useful for German; Chinese words have no spaces.
     hits=locate(data,query,None if sid=='all' else sid,case,word)
@@ -180,12 +181,11 @@ def render_locator(data, preview):
     current=st.pagination(num_pages,key='locator_page') if num_pages>1 else 1
     for hit in hits[(current-1)*page_size:current*page_size]:
         unit=hit['unit']
-        with st.container(border=True):
-            st.markdown('#### '+hit['reference']['short'])
-            st.caption(f'{unit["label"]} · {unit["id"]} · {hit["count"]}处命中')
+        with st.container(key=f'locator_hit_{unit["id"]}'):
+            st.markdown('### '+hit['reference']['short'])
+            st.caption(f'{unit["label"]} · {hit["count"]} 处命中')
             for snippet in snippets(unit['text'],hit['spans']):
                 st.markdown(f'<div class="result-context">{snippet}</div>',unsafe_allow_html=True)
-            source_tools(data,unit,preview,'result_'+unit['id'])
             if any(t['via_comparison'] for t in hit['targets']):
                 st.caption('此结果属于比较版本，入口依据已有、待复核的版本比较关系。')
             jumps=st.container(horizontal=True)
@@ -195,3 +195,6 @@ def render_locator(data, preview):
                     request_jump(target['alignment_id'],unit['id'],query,target['via_comparison'],case,word)
             if not hit['targets']:
                 st.caption('此文本尚未建立德中对应，暂无阅读页入口。')
+            with st.expander('引用与原页',icon=':material/format_quote:'):
+                source_tools(data,unit,preview,'result_'+unit['id'])
+                st.caption('文本记录：'+unit['id'])

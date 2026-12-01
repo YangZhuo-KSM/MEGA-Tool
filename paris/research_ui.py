@@ -19,34 +19,54 @@ def _cached_distribution(_data,_reviews,release,reviews_fp,queries,language,edit
 
 
 def render_statistics(data,reviews,show_unit):
-    st.subheader('术语在已收录文本中的分布')
-    st.caption('选择语言、版本、专题和核验范围；各查询独立进行字面计数，每个文本单元只计一次。结果仅代表已收录范围。')
-    language=st.selectbox('统计语言',['de','zh'],format_func=lambda k:'德文' if k=='de' else '中文',key='stats_language')
+    language=st.selectbox('语言',['de','zh'],format_func=lambda k:'德文' if k=='de' else '中文',key='stats_language')
     editions=index(data['editions']); sections=index(data['sections']); units=index(data['units'])
     choices=[e['id'] for e in data['editions'] if e['language']==language]
-    with st.form('stats_form'):
-        selected_editions=st.multiselect('统计版本',choices,default=choices,key='stats_editions_'+language,format_func=lambda k:editions[k]['short_title'])
-        selected_sections=st.multiselect('统计专题',list(sections),default=list(sections),key='stats_sections',format_func=lambda k:sections[k]['title'])
+    with st.form('stats_form',border=False):
         queries=st.text_area('词语或短语（每行一项）',value='Arbeit' if language=='de' else '劳动',key='stats_queries_'+language)
-        primary=st.checkbox('仅主读版本，排除比较副本',True,key='stats_primary')
-        confirmed=st.checkbox('仅已有有效人工对应确认的文本',False,key='stats_confirmed')
-        case=st.checkbox('统计区分大小写',False,key='stats_case')
-        word=st.checkbox('仅完整德文词',False,key='stats_word',disabled=language=='zh')
-        st.form_submit_button('统计',icon=':material/bar_chart:')
+        with st.expander('统计范围与匹配方式'):
+            selected_editions=st.multiselect('版本',choices,default=choices,key='stats_editions_'+language,format_func=lambda k:editions[k]['short_title'])
+            selected_sections=st.multiselect('专题',list(sections),default=list(sections),key='stats_sections',format_func=lambda k:sections[k]['title'])
+            primary=st.checkbox('仅主读版本',True,key='stats_primary')
+            confirmed=st.checkbox('仅人工确认对应的文本',False,key='stats_confirmed')
+            case=st.checkbox('区分大小写',False,key='stats_case')
+            word=st.checkbox('仅完整德文词',False,key='stats_word',disabled=language=='zh')
+        st.form_submit_button('统计',type='primary')
     reviews_fp=hashlib.sha256(json.dumps(reviews,sort_keys=True,ensure_ascii=False).encode()).hexdigest() if reviews else ''
     report=_cached_distribution(data,reviews,data.get('release'),reviews_fp,tuple(queries.splitlines()),language,
         tuple(selected_editions),tuple(selected_sections),primary,confirmed,case,word and language=='de')
-    st.caption(f'本次范围：{report["scope"]["units"]} 个文本单元，{len(report["scope"]["queries"])} 项独立查询。不同查询可能重叠，不把各查询之和当作唯一词数。')
-    if not primary: st.info('已包含比较版本：同一内容的不同出版版本分别计数，导出按edition_id区分。')
+    scope_labels = ['仅主读版本'] if primary else ['比较版本分别计数']
+    if len(selected_editions)!=len(choices):
+        scope_labels.append(f'已选 {len(selected_editions)}/{len(choices)} 个版本')
+    scope_labels.append(f'{len(selected_sections)} 个专题')
+    if confirmed:
+        scope_labels.append('仅人工确认')
+    if case:
+        scope_labels.append('区分大小写')
+    if word and language=='de':
+        scope_labels.append('完整词')
+    num_queries=len(report['scope']['queries'])
+    counting_note='按字面匹配计数，每个收录文本单元只计入一次。'
+    if num_queries>1:
+        counting_note+='各查询的命中可能重叠。'
+    if not primary:
+        counting_note+='导出结果按 edition_id 区分版本。'
+    st.caption(f'{" · ".join(scope_labels)} · {report["scope"]["units"]} 个文本单元，{num_queries} 项独立查询。',help=counting_note)
     summary_rows=[{'查询':r['query'],'专题':r['section'],'出现次数':r['count'],'范围内文本单元':r['units']} for r in report['summary']]
     if any(r['出现次数']>0 for r in summary_rows):
         num_topics=len({r['专题'] for r in summary_rows})
-        num_queries=len(report['scope']['queries'])
+        topic_axis=alt.Axis(title=None,labelFontSize=14,labelPadding=8,
+                            labelLimit=alt.ExprRef(expr='containerSize()[0] < 520 ? 112 : 260'))
+        query_legend=None
+        if num_queries>1:
+            query_legend=alt.Legend(orient='top',title=None,labelFontSize=14,labelLimit=136,
+                                    columns=alt.ExprRef(expr='max(1, floor(containerSize()[0] / 168))'))
         chart=alt.Chart(alt.Data(values=summary_rows)).mark_bar().encode(
-            y=alt.Y('专题:N',sort='-x',axis=alt.Axis(labelLimit=260,title=None)),
-            x=alt.X('出现次数:Q',title='出现次数'),
-            color=alt.Color('查询:N'),
-            yOffset='查询:N')
+            y=alt.Y('专题:N',sort='-x',axis=topic_axis),
+            x=alt.X('出现次数:Q',axis=alt.Axis(labelFontSize=14,titleFontSize=14,tickCount=4)),
+            color=alt.Color('查询:N',legend=query_legend),
+            yOffset='查询:N',
+            tooltip=['专题:N','查询:N','出现次数:Q'])
         st.altair_chart(chart,width='stretch',height=60+28*num_topics*max(1,num_queries))
     st.dataframe(summary_rows,hide_index=True)
     if not report['hits']: st.info('当前范围无命中。可调整查询或筛选；空结果也可导出。')

@@ -5,22 +5,41 @@ import json
 def copy_button_html(plain):
     payload=json.dumps(dict(plain=plain),ensure_ascii=True).replace('<','\\u003c')
     return '''<!doctype html><html lang="zh"><meta charset="utf-8">
-<style>body{margin:0;font:14px system-ui,"Microsoft YaHei";color:#1F2A30}button{padding:7px 14px;
-border:1px solid #D8DCD5;border-radius:6px;background:#FFFFFF;color:#23466E;cursor:pointer;
-font-family:system-ui,"Microsoft YaHei"}button:hover{background:#E8EBE6}
-button:focus-visible{outline:2px solid #23466E;outline-offset:2px}
-#status{margin-left:10px}textarea{width:95%;height:55px}</style>
+<style>
+html, body { height: 100%; }
+body { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 4px;
+  font: 14px/1.3 system-ui, "Microsoft YaHei", sans-serif; color: #1F2A30; }
+button, textarea { font: inherit; border: 1px solid #D8DCD5; border-radius: 6px; background: #fff; }
+button { padding: 5px 12px; color: #23466E; cursor: pointer; }
+button:hover { background: #E8EBE6; }
+:focus-visible { outline: 2px solid #23466E; outline-offset: 2px; }
+textarea { flex: 1; min-width: 0; padding: 4px; resize: none; color: inherit; }
+</style>
 <button id="copy" type="button">复制引用</button><span id="status" role="status"></span>
-<textarea id="fallback" aria-label="引用文本，按 Ctrl+C 复制" hidden readonly></textarea>
+<textarea id="fallback" aria-label="手动复制引用文本" rows="1" hidden readonly></textarea>
 <script>const payload='''+payload+''';
-document.getElementById('copy').addEventListener('click',async()=>{
+const button=document.getElementById('copy');
+button.addEventListener('click',async()=>{
  const status=document.getElementById('status');
  try {
   await navigator.clipboard.writeText(payload.plain);
   status.textContent='已复制';
  } catch(e) {
-  const area=document.getElementById('fallback'); area.hidden=false;
-  area.value=payload.plain; area.focus(); area.select();
-  status.textContent=document.execCommand('copy')?'已复制':'请选择下方文字，按 Ctrl+C 复制';
+  const field=document.getElementById('fallback');
+  button.hidden=true;
+  field.value=payload.plain;
+  field.hidden=false;
+  field.focus();
+  field.select();
+  status.textContent=matchMedia('(pointer: coarse)').matches ? '长按复制'
+    : (/Mac/.test(navigator.platform) ? '按 ⌘C 复制' : '按 Ctrl+C 复制');
+  try {
+    if (document.execCommand('copy')) {
+      field.hidden=true;
+      button.hidden=false;
+      button.focus();
+      status.textContent='已复制';
+    }
+  } catch { /* Keep the citation selected for manual copying. */ }
  }
 });</script></html>'''

@@ -4,34 +4,30 @@
   --ink: #1F2A30;
   --muted: #56636B;
   --rule: #D8DCD5;
-  --paper: #FFFFFF;
-  --ok: #3D6B4F;
-  --pending: #946A12;
-  --stale: #9B3D2E;
 }
 
 .block-container {max-width:1440px;padding-top:2.6rem}
 
 .reading, .reader-text {
   font-family: "Source Serif","Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
-  font-size: 1.0625rem;
+  font-size: 1rem;
   line-height: 1.8;
   max-width: 68ch;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--ink);
 }
-.reading {background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:1.25rem 1.5rem;margin:.8rem 0 1rem}
+.reading,
 .reader-text {margin:.35rem 0 .7rem}
 .reading[lang="de"], .reader-text[lang="de"] {hyphens:auto}
 .reading[lang="zh"], .reader-text[lang="zh"] {line-height:1.95;letter-spacing:.01em}
 
-[class*="st-key-grouphead_"] {border-top:1px solid var(--rule);padding-top:.5rem;margin-top:1.2rem}
-.group-heading {padding:.6rem 0 .3rem;font-size:.875rem;color:var(--muted)}
-.group-heading small {color:var(--muted)}
+[class*="st-key-grouphead_"] {border-top:1px solid var(--rule);padding-top:.75rem}
+.group-heading {font-size:1rem;font-weight:600;color:var(--ink)}
 .focus-heading, .focused-text {border-left:3px solid var(--brass);padding-left:.75rem}
-.result-context {line-height:1.85;margin:.5rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.subtle {color:var(--muted);font-size:.92rem}
+.result-context {max-width:68ch;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+[class*="st-key-locator_hit_"] {margin-bottom:1rem}
+[data-testid="stCaptionContainer"] {color:var(--muted);opacity:1}
 mark {background:#F3E3A6;color:var(--ink);padding:0 .08rem;border-radius:2px}
 .editorial-mark {text-decoration:underline dotted var(--brass);text-underline-offset:.25em;background:#F6EEDC}
 ins {background:#DCEBDF;color:#1F4D33;text-decoration:underline}
@@ -40,4 +36,7 @@ h1,h2,h3,h4 {text-wrap:balance}
 [data-testid="stMetricValue"] {font-family:"Source Serif",serif;font-variant-numeric:tabular-nums}
 
 :focus-visible {outline:2px solid var(--mega-blue);outline-offset:2px}
+@media (max-width: 640px) {
+  [class*="st-key-page_sources_"] [data-testid="stHorizontalBlock"] {gap:.25rem}
+}
 @media (prefers-reduced-motion: reduce) {* {transition:none!important;animation:none!important}}

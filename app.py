@@ -15,9 +15,6 @@ from paris.citations import reference
 from paris.reader_ui import render_reader,render_locator,consume_jump,source_tools
 from paris.research_ui import render_statistics
 
-st.set_page_config(page_title='Mega2 · 德中对读',page_icon=':material/menu_book:',layout='wide')
-st.html(Path(__file__).resolve().parent/'assets'/'reader.css')
-
 is_developer=developer_mode()
 if is_developer:
     from paris import dev_ui
@@ -62,7 +59,7 @@ def show_unit(unit,query='',case=False,word=False,prefix='read'):
     for issue in issues:
         if issue['kind']=='semantic_doubt':
             st.warning(f'语义存疑 · 按底本照录：{issue["current_reading"]}。{issue["note"]}')
-            st.caption('橙色虚线标出照录位置；这是一条编辑说明，不是原书强调。来源：'+citation(unit))
+            st.caption('虚线标出编者的照录说明。')
         else:
             st.warning(f'转录疑点：{issue["note"]} 当前：{issue["current_reading"]}；核对意见：{issue["reported_reading"]}')
     with st.expander('原页与转录说明'):
@@ -70,24 +67,20 @@ def show_unit(unit,query='',case=False,word=False,prefix='read'):
         source_tools(data,unit,preview,f'{prefix}_{unit["id"]}')
 
 
-st.sidebar.markdown('**Mega2**')
-st.sidebar.caption('MEGA² 历史考证版 · 德中研究工具')
 consume_jump(data)
 WORKSPACE_ICONS={'德中对读':':material/menu_book:','页码索引':':material/find_in_page:','版本比较':':material/compare:','术语分布':':material/bar_chart:'}
 if is_developer:
     WORKSPACE_ICONS.update(dev_ui.WORKSPACE_ICONS)
 if 'workspace' in st.session_state and st.session_state.workspace not in WORKSPACE_ICONS:
     st.session_state.workspace='德中对读'
-mode=st.sidebar.radio('工作区',list(WORKSPACE_ICONS),key='workspace',format_func=lambda label:f'{WORKSPACE_ICONS[label]} {label}')
-st.sidebar.divider()
-st.sidebar.caption(f'{data.get("release", __version__)} · 正文完整版')
-st.sidebar.caption('收录范围：三个1844年手稿及穆勒笔记，14个专题。')
-
-st.title('Mega2 · 德中对读')
-st.caption('德文原文与中文译文逐组对读，可检索词句、核查原页并生成引用。')
+st.sidebar.markdown('**Mega2**')
+mode=st.sidebar.radio('工作区',list(WORKSPACE_ICONS),key='workspace',label_visibility='collapsed',
+                      format_func=lambda label:f'{WORKSPACE_ICONS[label]} {label}')
+st.set_page_config(page_title=f'{mode} · Mega2',page_icon=':material/menu_book:',layout='wide')
+st.html(Path(__file__).resolve().parent/'assets'/'reader.css')
+st.title(mode)
 if is_developer:
     verified=dev_ui.render_sidebar_metrics(data,reviews)
-st.divider()
 
 if mode=='德中对读':
     render_reader(data,reviews,preview)
@@ -95,8 +88,7 @@ if mode=='德中对读':
 elif mode=='页码索引':
     render_locator(data,preview)
     if st.toggle('高级页码核验（含 PDF 页序）',key='advanced_pages'):
-        st.subheader('在书页与 PDF 之间定位')
-        st.caption('只查询已建立的逐页映射；未收录页不推算。原件发生变化时需重新核对映射。')
+        st.caption('页码按已核对的原件逐页匹配。更换原件后需重新核对。')
         sid=st.selectbox('来源文件',list(sources),key='mapping_source',format_func=lambda k:editions[k]['short_title'])
         kind=st.radio('已知的是',['印刷页','PDF页序'],key='mapping_kind',horizontal=True)
         value=st.text_input('输入页码',key='mapping_value',placeholder='例如 364；前言可用罗马数字或带星号页码')
@@ -132,10 +124,8 @@ elif mode=='页码索引':
     
 
 elif mode=='版本比较':
-    st.subheader('查看同语种文本差异')
-    st.markdown('<div class="subtle"><del>左侧独有内容</del>　<ins>右侧新增内容</ins>　不判断哪种表述更优。</div>',unsafe_allow_html=True)
     if not data['comparisons']:
-        st.info('比较功能已就绪；已核对的同语种比较样本尚未录入。')
+        st.info('尚无可供比较的同语种文本。')
     else:
         comparisons=index(data['comparisons'])
         cid=st.selectbox('比较位置',list(comparisons),format_func=lambda k:comparisons[k]['label'])
@@ -143,15 +133,20 @@ elif mode=='版本比较':
         l=[units[i] for i in c['left_ids']]
         r=[units[i] for i in c['right_ids']]
         changes=compare_texts('\n\n'.join(u['text'] for u in l),'\n\n'.join(u['text'] for u in r),l[0]['language'])
-        st.info(c['note'])
-        if all(p['kind']=='equal' for p in changes):
-            st.success('这组转录文本相同。')
+        if any(p['kind']!='equal' for p in changes):
+            left_title=editions[l[0]['edition_id']]['short_title']
+            right_title=editions[r[0]['edition_id']]['short_title']
+            st.caption(f'删除线标出{left_title}独有的文字，下划线标出{right_title}独有的文字。')
+        else:
+            st.write('这组转录文本相同。')
+        with st.expander('版本与校勘说明'):
+            st.write(c['note'])
         for col,side,group in zip(st.columns(2,gap='large'),['left','right'],[l,r]):
             with col:
                 st.markdown(f'### {editions[group[0]["edition_id"]]["short_title"]}')
                 for u in group:
                     st.caption(citation(u))
-                st.markdown(f'<div class="reading">{diff_html(changes,side)}</div>',unsafe_allow_html=True)
+                st.markdown(f'<div class="reading" lang="{group[0]["language"]}">{diff_html(changes,side)}</div>',unsafe_allow_html=True)
         st.download_button('导出差异明细',json.dumps(changes,ensure_ascii=False,indent=2),file_name=f'{cid}.json',mime='application/json')
 
 elif mode=='术语分布':
@@ -162,3 +157,7 @@ elif is_developer and mode=='覆盖清单':
 
 elif is_developer and mode=='审核与资料':
     dev_ui.render_review(data,reviews,show_unit,verified)
+
+with st.sidebar.expander('语料与版本'):
+    st.write('《1844 年经济学哲学手稿》与穆勒笔记')
+    st.caption(f'MEGA² 历史考证版 · {len(data["sections"])} 个专题 · {data.get("release", __version__)}')

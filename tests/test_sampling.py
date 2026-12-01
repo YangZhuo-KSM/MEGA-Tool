@@ -58,8 +58,8 @@ def test_sampling_filter_preserves_individual_review_forms(monkeypatch):
     app.toggle(key='sampled_only').set_value(True).run()
     assert not app.exception and len(app.get('form'))==4
     plan = load_plan(load_corpus())
-    expected = f"{len(plan['recommended'])}/{len(plan['scope_ids'])}"
-    assert any(expected in x.value for x in app.info)
+    expected = f"本轮建议核查 {len(plan['recommended'])}/{len(plan['scope_ids'])} 组"
+    assert any(x.value.startswith(expected) for x in app.markdown)
 
 
 def test_incremental_sampling_keeps_previous_cohort_and_rejects_changes():

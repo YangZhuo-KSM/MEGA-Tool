@@ -20,6 +20,7 @@ def app():
 
 def test_default_reader_and_section_switch():
     at=app()
+    assert at.title[0].value=='德中对读'
     assert at.metric[0].value=='1236'
     assert at.metric[1].value=='0'
     at.sidebar.selectbox[0].select('mill').run()
@@ -44,6 +45,7 @@ def test_other_workspaces():
     for mode in ['页码索引','版本比较','术语分布','覆盖清单','审核与资料']:
         at.sidebar.radio[0].set_value(mode).run(timeout=30)
         assert not at.exception,mode
+        assert at.title[0].value==mode
     assert at.metric[1].value=='0'
 
 

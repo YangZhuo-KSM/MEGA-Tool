@@ -52,22 +52,23 @@ def coverage_table(data,reviews):
 
 def render_coverage(data,reviews):
     plan=load_plan(data); rows=coverage_rows(data,reviews,plan)
-    st.subheader('研究语料覆盖清单')
-    st.caption(plan['basis'])
-    cols=st.columns(3)
-    cols[0].metric('已开始整理的目录项',f'{sum(r["groups"]>0 for r in rows)}/{len(rows)}')
+    metrics=st.container(horizontal=True,gap='large')
+    metrics.metric('已有片段的目录项',f'{sum(r["groups"]>0 for r in rows)}/{len(rows)}',width='content')
     checked=sum(r['scan_checked'] for r in rows); unit_count=sum(r['units'] for r in rows)
-    cols[1].metric('已收录文本 · AI扫描校订',f'{checked}/{unit_count}')
+    metrics.metric('AI 扫描校订（文本）',f'{checked}/{unit_count}',width='content')
     confirmed=sum(r['confirmed'] for r in rows); groups=sum(r['groups'] for r in rows)
-    cols[2].metric('已收录对应 · 人工确认',f'{confirmed}/{groups}')
-    st.info('目录项开始整理只表示已有片段。全文单元总数尚未建立，因此不报告全文收录百分比。AI扫描校订与人工对应确认分别统计。')
+    metrics.metric('人工确认（对应组）',f'{confirmed}/{groups}',width='content')
+    st.caption('校订与确认的分母为已收录文本和对应组。全文单元总数已核定的目录项才计算全文收录比例。')
     st.dataframe(coverage_table(data,reviews),hide_index=True)
-    st.caption('目录起始页来自目录图像，用于安排整理；并不表示该节所有页已建立原页映射。')
+    with st.expander('目录与页码依据'):
+        st.write(plan['basis'])
+        st.write('起始页据目录图像录入。逐页映射可在页码索引查阅。')
+    st.markdown('### 阅读已收录片段')
     readers=st.container(horizontal=True)
     for row in rows:
         if row['groups']:
             a=next(a for a in data['alignments'] if a['section_id'] in row['section_ids'])
-            if readers.button(f'阅读已收录部分：{row["title"]}',key='coverage_'+row['id'],icon=':material/menu_book:'):
+            if readers.button(row['title'],key='coverage_'+row['id'],type='tertiary'):
                 request_jump(a['id'])
     st.download_button('导出覆盖清单与计算依据',json.dumps(dict(plan=plan,coverage=rows,
         denominator_note='checked_ratio分母为已收录文本单元；confirmed_ratio分母为已收录对应组；全文分母未知时collected_ratio=null。'),ensure_ascii=False,indent=2),
@@ -89,8 +90,7 @@ def review_badge(data,alignment,reviews):
 def render_review(data, reviews, show_unit, verified):
     alignments=index(data['alignments'])
     sources=index(data['sources'])
-    st.subheader('分批审核与来源')
-    st.caption('文字经过AI对照扫描页整理。对应关系由你确认；保存时绑定文本和页码，内容变化后原确认自动失效。')
+    st.caption('转录文字由 AI 对照扫描页整理。人工核验记录绑定文本和页码，变更后需重新确认。')
     suggested = {}
     try:
         sampling = load_sampling_plan(data)
@@ -99,8 +99,9 @@ def render_review(data, reviews, show_unit, verified):
     if sampling:
         suggested = {r['alignment_id']:r['reasons'] for r in sampling['recommended']}
         done = sum(review_state(data,alignments[k],reviews)[0]=='manually_verified' for k in suggested)
-        st.info(f'本轮建议核查 {len(suggested)}/{len(sampling["scope_ids"])} 组，已逐组确认 {done}/{len(suggested)}。未抽中组保持未人工核对，不随样本通过而自动确认。')
+        st.write(f'本轮建议核查 {len(suggested)}/{len(sampling["scope_ids"])} 组，已确认 {done}/{len(suggested)}。')
         with st.expander('人工抽样标准与清单'):
+            st.write('抽样核验只确认已检查的对应组。')
             st.markdown('普通文本按专题、来源版本及长短段分层，暂取20%且每层至少2组；另补跨页、照录疑点、多单元对应的代表组，未解决疑点单列。比例是试运行规则，不是统计质量保证。')
             st.markdown('每个抽中组检查两侧原页：无漏字/漏句/重复/错序，否定词和术语忠实，对应起止完整，版本与页码准确。发现影响研究的错误，先保留待审，扩大同页及同类检查；用于论文引用的片段另行逐条核对。')
             st.dataframe([{'组ID':k,'选中理由':'；'.join(v)} for k,v in suggested.items()],hide_index=True)
